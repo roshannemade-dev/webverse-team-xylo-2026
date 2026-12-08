@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webverse · Preview</title>
+<style>
+  :root { --bg:#0b0d12; --panel:#141824; --line:#232a3d; --txt:#e8ecf6; --dim:#8b95ad; --ok:#3ddc97; --accent:#6c8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(1200px 600px at 20% -10%, #1a2340 0%, var(--bg) 55%);
+         color:var(--txt); font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         display:grid; place-items:center; padding:32px; }
+  .card { width:min(680px,100%); background:var(--panel); border:1px solid var(--line); border-radius:16px;
+          padding:28px; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+  .badge { display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+           color:var(--ok); border:1px solid rgba(61,220,151,.35); background:rgba(61,220,151,.08);
+           padding:5px 10px; border-radius:999px; }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 10px var(--ok); animation:pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+  h1 { font-size:26px; margin:16px 0 6px; letter-spacing:-.02em; }
+  p.sub { color:var(--dim); margin:0 0 22px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:22px; }
+  .cell { background:#0f131d; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .cell b { display:block; font-size:20px; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .cell span { font-size:12px; color:var(--dim); }
+  .row { display:flex; gap:10px; }
+  input { flex:1; background:#0f131d; border:1px solid var(--line); color:var(--txt); border-radius:10px;
+          padding:11px 13px; font:inherit; outline:none; }
+  input:focus { border-color:var(--accent); }
+  button { background:var(--accent); color:#08101f; border:0; border-radius:10px; padding:11px 18px;
+           font:inherit; font-weight:650; cursor:pointer; }
+  button:active { transform:translateY(1px); }
+  #out { margin-top:18px; padding:14px; border-radius:10px; background:#0f131d; border:1px dashed var(--line);
+         color:var(--dim); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; min-height:48px; }
+  #out b { color:var(--txt); }
+  footer { margin-top:20px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:#5f6981;
+           display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .stamp { position:fixed; right:12px; bottom:12px; font:11px ui-monospace,monospace; color:#46506a;
+           background:#0f131d; border:1px solid var(--line); border-radius:8px; padding:5px 9px; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge"><i class="dot"></i> Live preview is working</span>
+    <h1>HTML, CSS &amp; JavaScript all run here</h1>
+    <p class="sub"><b style="color:#3ddc97">v2</b> — if you see v2, you are on the current build, not a cached page.</p>
+
+    <div class="grid">
+      <div class="cell"><b id="clock">--:--:--</b><span>JS clock (live)</span></div>
+      <div class="cell"><b id="clicks">0</b><span>clicks</span></div>
+      <div class="cell"><b id="width">--</b><span>viewport width</span></div>
+    </div>
+
+    <div class="row">
+      <input id="q" placeholder="Type anything and press Enter…" autocomplete="off">
+      <button id="go">Run</button>
+    </div>
+    <div id="out">Output appears here.</div>
+
+    <footer>
+      <span>Served over HTTP from the sandbox</span>
+      <span id="ua">—</span>
+    </footer>
+  </main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let clicks = 0;
+
+  const tick = () => { $('clock').textContent = new Date().toLocaleTimeString(); };
+  tick(); setInterval(tick, 1000);
+
+  const size = () => { $('width').textContent = window.innerWidth + 'px'; };
+  size(); addEventListener('resize', size);
+
+  $('ua').textContent = navigator.platform || 'browser';
+
+  $('go').addEventListener('click', () => {
+    clicks++;
+    $('clicks').textContent = clicks;
+    const v = $('q').value.trim();
+    $('out').innerHTML = v
+      ? 'You typed: <b>' + v.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) + '</b> &nbsp;·&nbsp; ' + v.length + ' chars'
+      : 'Empty input — type something first.';
+  });
+
+  $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+</script>
+</body>
+</html>
