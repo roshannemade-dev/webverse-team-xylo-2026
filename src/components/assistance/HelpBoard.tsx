@@ -53,7 +53,6 @@ const PILL_CLASS: Record<HelpTaskStatus, string> = {
  * escorts). Tapping "Use my current location" auto-writes the address into
  * the form — no manual typing. The board tracks each request through
  * Open → Accepted → In Progress → Completed.
- * Strictly non-medical; medical emergencies route to providers / 112.
  */
 export default function HelpBoard() {
   const { help } = useAssistance();
@@ -142,7 +141,7 @@ export default function HelpBoard() {
         <div>
           <div className="section-kicker">COMMUNITY HELP BOARD</div>
           <h2>Need practical help?</h2>
-          <p>Post a non-medical request — patient transport, supply runs, errands, escorts — and track it from Open to Completed. Not for medical emergencies (call 112).</p>
+          <p>Post a request — patient transport, supply runs, errands, escorts — and track it from Open to Completed.</p>
         </div>
         <span className="count-badge">{openTasks} open · {help.length} total</span>
       </div>

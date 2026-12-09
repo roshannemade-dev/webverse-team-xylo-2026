@@ -85,7 +85,7 @@ export default function ProviderAppointmentRequests({
 
       <div className="provider-info-banner">
         <BadgeCheck size={17} aria-hidden="true" />
-        <span>Confirming creates a demo reference ID such as <b>HC-1048</b>. Rejecting uses the shared <b>Rejected</b> status.</span>
+        <span>Confirming creates a reference ID such as <b>HC-1048</b>. Rejecting uses the shared <b>Rejected</b> status.</span>
       </div>
 
       <div className="provider-filters">
@@ -190,7 +190,7 @@ export default function ProviderAppointmentRequests({
 
                 {appointment.referenceId && (
                   <div className="provider-reference">
-                    <BadgeCheck size={15} aria-hidden="true" /> Demo reference ID <b>{appointment.referenceId}</b>
+                    <BadgeCheck size={15} aria-hidden="true" /> Reference ID <b>{appointment.referenceId}</b>
                   </div>
                 )}
 
@@ -279,7 +279,7 @@ export default function ProviderAppointmentRequests({
                     </button>
                     {terminal && onReopen && (
                       <button type="button" className="ghost" onClick={() => onReopen(appointment)}>
-                        <RotateCcw size={14} /> Reopen for demo
+                        <RotateCcw size={14} /> Reopen request
                       </button>
                     )}
                   </div>

@@ -9,7 +9,6 @@ import {
   ExternalLink,
   X,
   Minus,
-  Phone,
   Plus,
   MessageCircle,
   History,
@@ -31,7 +30,6 @@ import './assistance.css';
  * BloodRequestForm — Patient view (Emergency Blood Requests module).
  * Patients log an urgent blood request (status starts as 'Submitted') and
  * track their active requests on the shared 4-stage stepper, in real time.
- * Demo only: no real donor is alerted.
  */
 export default function BloodRequestForm() {
   const { blood } = useAssistance();
@@ -225,13 +223,6 @@ export default function BloodRequestForm() {
         <button type="submit" className="cc-submit">
           <Droplets size={17} aria-hidden="true" /> Submit Emergency Request
         </button>
-
-        <div className="cc-disclaimer" style={{ marginTop: 12 }}>
-          <Phone size={15} aria-hidden="true" />
-          <span>
-            No real donors or services are alerted by this form. If a life is in immediate danger, call <a href="tel:112">112</a> right now.
-          </span>
-        </div>
 
         {successAt && (
           <div className="cc-success" role="status" aria-live="polite">

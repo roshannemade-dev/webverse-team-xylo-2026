@@ -129,7 +129,7 @@ export default function VolunteerDashboard() {
             <div>
               <div className="section-kicker">PEER DONOR FEED</div>
               <h2>Active blood requests</h2>
-              <p>Only blood requests are routed here. Responding is direct — no hospital approval gate, just the demo stepper.</p>
+              <p>Only blood requests are routed here. Responding is direct — no hospital approval gate, just the response stepper.</p>
             </div>
             <span className="count-badge">{shown.length} of {blood.length}</span>
           </div>
@@ -248,16 +248,13 @@ export default function VolunteerDashboard() {
               <li><b>Approved</b> — donation is verified and approved at the hospital / blood bank.</li>
               <li><b>Delivered / Fulfilled</b> — units handed over; the patient’s stepper closes.</li>
             </ol>
-            <div className="guidance-note">
-              Demo only. Tapping Fulfill updates this browser’s demo state — no real donor, hospital, or emergency service is contacted. Lives in danger: call 112.
-            </div>
           </div>
           <div className="side-card guidance">
             <span className="side-icon"><Activity size={18} aria-hidden="true" /></span>
             <h3>Good to know</h3>
             <p>Blood requests route <b>only</b> to volunteers. Medicine, transport and emergencies go to providers — never here. Practical community help lives on the <b>patient dashboard’s Help Board</b>. Matching uses the blood group and distance filters above.</p>
-            <button type="button" className="cc-reset" onClick={() => { if (window.confirm('Remove ALL blood requests and help tasks from this browser? This cannot be undone.')) { clearAllData(); setFlash('All demo data cleared. Lists are now empty.'); } }}>
-              <RotateCcw size={13} aria-hidden="true" /> Clear all demo data
+            <button type="button" className="cc-reset" onClick={() => { if (window.confirm('Remove ALL blood requests and help tasks from this browser? This cannot be undone.')) { clearAllData(); setFlash('All data cleared. Lists are now empty.'); } }}>
+              <RotateCcw size={13} aria-hidden="true" /> Clear all data
             </button>
           </div>
         </aside>

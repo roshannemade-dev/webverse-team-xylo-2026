@@ -41,7 +41,7 @@ export type ProviderDashboardProps = {
 
 /**
  * Provider workspace — appointment requests and Provider-routed assistance.
- * Blood donation requests stay on the Volunteer side of the demo.
+ * Blood donation requests stay on the Volunteer side of the workspace.
  */
 export default function ProviderDashboard({
   onSwitchRole,
@@ -127,7 +127,7 @@ export default function ProviderDashboard({
       rejectionReason: undefined,
       handledAt: undefined,
     });
-    onNotify?.('Appointment reopened as Pending for this demo.');
+    onNotify?.('Appointment reopened as Pending.');
   };
 
   const loadSample = () => {
@@ -192,7 +192,7 @@ export default function ProviderDashboard({
           <section className="provider-side-card provider-workflow-card">
             <div className="provider-side-title">
               <span className="provider-side-icon"><Sparkles size={18} /></span>
-              <div><div className="provider-kicker">TEAM DEMO FLOW</div><h3>Verify the handoff</h3></div>
+              <div><div className="provider-kicker">TEAM WORKFLOW</div><h3>Verify the handoff</h3></div>
             </div>
             <ol className="provider-workflow-list">
               <li><span><Users size={14} /></span>Patient books an appointment with a doctor.</li>

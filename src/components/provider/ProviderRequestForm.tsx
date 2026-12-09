@@ -8,7 +8,6 @@ import {
   MapPin,
   Map as MapIcon,
   MessageCircle,
-  Phone,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -379,13 +378,6 @@ export default function ProviderRequestForm({
         <button type="submit" className="cc-submit provider">
           <Icon size={17} aria-hidden="true" /> Submit Provider Request
         </button>
-
-        <div className="cc-disclaimer" style={{ marginTop: 12 }}>
-          <Phone size={15} aria-hidden="true" />
-          <span>
-            For immediate danger, call your local emergency number.
-          </span>
-        </div>
 
         {successAt && (
           <div className="cc-success" role="status" aria-live="polite">
