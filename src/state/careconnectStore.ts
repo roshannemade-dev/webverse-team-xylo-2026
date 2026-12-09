@@ -276,6 +276,32 @@ export function patchAppointment(id: string, patch: Partial<AppointmentItem>): v
   commit({ appointments }, ['appointments']);
 }
 
+/**
+ * Volunteer accepts a health-emergency call-out. Records the volunteer and the
+ * time on the request; the patient, provider desk and Wakanda bar all update.
+ */
+export function acceptVolunteerEmergency(
+  requestId: string,
+  volunteerName: string,
+): boolean {
+  const target = snapshot.requests.find((request) => request.id === requestId);
+  if (!target || target.providerNote?.includes('Accepted by')) return false;
+  patchRequest(requestId, {
+    status: 'In progress',
+    providerNote: `Accepted by ${volunteerName} — responding to the patient now.`,
+    handledAt: new Date().toISOString(),
+  });
+  return true;
+}
+
+/** Mark a volunteer-accepted emergency as completed once the patient is helped. */
+export function completeVolunteerEmergency(requestId: string): void {
+  patchRequest(requestId, {
+    status: REQUEST_STATUS.COMPLETED,
+    handledAt: new Date().toISOString(),
+  });
+}
+
 export function patchCapacity(patch: Partial<ProviderCapacity>): void {
   commit(
     {

@@ -125,6 +125,20 @@ export function isVolunteerRequest(request: RequestItem): boolean {
   return isBloodDonationRequest(request);
 }
 
+/** Health-emergency calls: routed to Providers, but volunteers can respond too. */
+export function isHealthEmergencyRequest(request: RequestItem): boolean {
+  if (isBloodDonationRequest(request)) return false;
+  return /health emergency|emergency|urgent/i.test(`${request.type} ${request.details}`);
+}
+
+/** Requests a volunteer can act on: blood donation or a health emergency call-out. */
+export function isVolunteerActionableRequest(request: RequestItem): boolean {
+  return isVolunteerRequest(request) || isHealthEmergencyRequest(request);
+}
+
+export const VOLUNTEER_RESPONSE_STATUSES = ['Responding', 'Responded', 'Completed'] as const;
+export type VolunteerResponseStatus = (typeof VOLUNTEER_RESPONSE_STATUSES)[number];
+
 export function isUrgentRequest(request: RequestItem): boolean {
   return (
     request.priority === 'Urgent' ||

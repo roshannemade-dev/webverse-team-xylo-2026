@@ -304,3 +304,12 @@
 .cc-live-dot { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #d9524a; background: #fde4dd; border-radius: 20px; padding: 4px 7px; }
 .cc-ambulance-row-actions .cc-fulfill { padding: 7px 10px; font-size: 10px; }
 @media (max-width: 700px) { .cc-ambulance-row { flex-direction: column; align-items: stretch; } }
+
+/* ---------- Volunteer: health emergency call-outs ---------- */
+.cc-emergency-panel { border: 1px solid #f3d3cb; background: linear-gradient(120deg, #fff8f6, #fff1ec); border-radius: 11px; padding: 13px 14px; margin: 14px 0 12px; }
+.cc-emergency-icon { width: 33px; height: 33px; border-radius: 9px; background: #ffe0d8; color: #cc3f22; display: grid; place-items: center; flex: 0 0 auto; }
+.cc-emergency-panel .cc-ambulance-head b { color: #96331f; }
+.cc-emergency-panel .cc-ambulance-head small { color: #ab7a6c; }
+.cc-emergency-dot { width: 44px; height: 44px; border-radius: 12px; background: #ffe3db; color: #cc3f22; display: grid; place-items: center; flex: 0 0 auto; }
+.cc-emergency-panel .cc-ambulance-row { border-color: #f7d9d0; background: #fffdfc; }
+.cc-emergency-panel .cc-ambulance-row.accepted { border-color: #cfe9df; background: #f7fdfa; }

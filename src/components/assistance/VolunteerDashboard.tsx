@@ -12,6 +12,7 @@ import {
   HeartHandshake,
   MapPin,
   PackageCheck,
+  Siren,
   RotateCcw,
   Users,
   Ambulance,
@@ -31,6 +32,8 @@ import {
   type BloodStage,
   type BloodRequest,
 } from './store';
+import { completeVolunteerEmergency, acceptVolunteerEmergency, useCareConnectState } from '../../state/careconnectStore';
+import { isHealthEmergencyRequest, statusLabel } from '../../types/careconnect';
 import './assistance.css';
 
 /** Primary call-to-action for each stage of the 4-stage blood stepper. */
@@ -56,6 +59,7 @@ function fulfillAction(status: BloodStage): { label: string; Icon: typeof Drople
  */
 export default function VolunteerDashboard() {
   const { blood } = useAssistance();
+  const { requests } = useCareConnectState();
   const [groupFilter, setGroupFilter] = useState('All');
   const [distanceFilter, setDistanceFilter] = useState<'any' | '2' | '5' | '10'>('any');
   const [criticalOnly, setCriticalOnly] = useState(false);
@@ -86,6 +90,24 @@ export default function VolunteerDashboard() {
         return a.distanceKm - b.distanceKm;
       });
   }, [blood, groupFilter, distanceFilter, criticalOnly]);
+
+  /** Health-emergency call-outs a volunteer can respond to (routed to providers too). */
+  const emergencyRequests = useMemo(
+    () =>
+      requests
+        .filter((request) => isHealthEmergencyRequest(request))
+        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+    [requests],
+  );
+
+  const respondToEmergency = (id: string, patient: string) => {
+    const ok = acceptVolunteerEmergency(id, CURRENT_VOLUNTEER.name);
+    setFlash(
+      ok
+        ? `You are responding to ${patient}'s emergency. Head to the location shown.`
+        : 'Another volunteer already accepted this emergency.',
+    );
+  };
 
   const ambulanceRequests = useMemo(
     () => blood.filter((r) => r.ambulanceRequest),
@@ -168,6 +190,69 @@ export default function VolunteerDashboard() {
               <button type="button" className="cc-clear-filters" onClick={() => { setGroupFilter('All'); setDistanceFilter('any'); setCriticalOnly(false); }}>
                 Clear filters
               </button>
+            )}
+          </div>
+
+          <div className="cc-emergency-panel" id="emergency-calls" aria-label="Health emergency call-outs">
+            <div className="cc-ambulance-head">
+              <span className="cc-emergency-icon"><Siren size={17} aria-hidden="true" /></span>
+              <div>
+                <b>Health emergency call-outs</b>
+                <small>Patients needing urgent help. Accept one and respond on site — providers see your response too.</small>
+              </div>
+            </div>
+            {emergencyRequests.length === 0 ? (
+              <p className="cc-ambulance-empty">No health emergency call-outs right now.</p>
+            ) : (
+              <div className="cc-ambulance-list">
+                {emergencyRequests.map((req) => {
+                  const accepted = /accepted by/i.test(req.providerNote || '');
+                  const done = statusLabel(req.status) === 'Completed';
+                  return (
+                    <div key={req.id} className={`cc-ambulance-row${accepted ? ' accepted' : ''}`}>
+                      <div className="cc-ambulance-row-main">
+                        <span className="cc-emergency-dot"><Siren size={16} aria-hidden="true" /></span>
+                        <div>
+                          <b>{req.patientName || 'Alex Morgan'} · {req.type}</b>
+                          <small><MapPin size={11} aria-hidden="true" /> {req.location}</small>
+                          {req.details && <small>{req.details}</small>}
+                          {req.message && <small>“{req.message}”</small>}
+                          {req.providerNote && <small className="cc-live-status">{req.providerNote}</small>}
+                        </div>
+                      </div>
+                      <div className="cc-ambulance-row-actions">
+                        {done ? (
+                          <span className="cc-ambulance-accepted">Completed</span>
+                        ) : accepted ? (
+                          <>
+                            <span className="cc-ambulance-accepted">Responding</span>
+                            <button
+                              type="button"
+                              className="cc-fulfill deliver"
+                              onClick={() => { completeVolunteerEmergency(req.id); setFlash('Emergency marked completed.'); }}
+                            >
+                              <Check size={15} aria-hidden="true" /> Mark completed
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="cc-fulfill"
+                            onClick={() => respondToEmergency(req.id, req.patientName || 'the patient')}
+                          >
+                            <Siren size={15} aria-hidden="true" /> Accept & respond
+                          </button>
+                        )}
+                        {typeof req.lat === 'number' && typeof req.lng === 'number' && (
+                          <a className="cc-map-inline" href={mapsDirectionsUrl(req.lat, req.lng)} target="_blank" rel="noreferrer">
+                            <ExternalLink size={10} aria-hidden="true" /> Navigate
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
 
