@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Search,
   Stethoscope,
+  TriangleAlert,
   UserRound,
   X,
 } from 'lucide-react';
@@ -42,7 +43,7 @@ const REJECTION_REASONS = [
   'This service is not available at the selected hospital.',
 ] as const;
 
-const statusFilters = ['All', 'Pending', 'Confirmed', 'Rejected'] as const;
+const statusFilters = ['All', 'Pending', 'Confirmed', 'Disrupted', 'Rejected'] as const;
 
 export default function ProviderAppointmentRequests({
   appointments,
@@ -181,6 +182,15 @@ export default function ProviderAppointmentRequests({
                   </p>
                 )}
 
+                {status === APPOINTMENT_STATUS.DISRUPTED && (
+                  <div className="provider-disrupted-note">
+                    <TriangleAlert size={15} aria-hidden="true" />
+                    <span>
+                      Doctor marked unavailable — this booking is disrupted. The patient has been alerted and can reschedule to another available doctor.
+                    </span>
+                  </div>
+                )}
+
                 {rejectingId === appointment.id ? (
                   <div className="provider-reject-form">
                     <b>Reject this appointment request</b>
@@ -231,7 +241,7 @@ export default function ProviderAppointmentRequests({
                     <button
                       type="button"
                       className="success"
-                      disabled={status === APPOINTMENT_STATUS.CONFIRMED}
+                      disabled={status === APPOINTMENT_STATUS.CONFIRMED || status === APPOINTMENT_STATUS.DISRUPTED}
                       onClick={() => onConfirm(appointment)}
                     >
                       <Check size={14} /> Confirm
@@ -239,7 +249,7 @@ export default function ProviderAppointmentRequests({
                     <button
                       type="button"
                       className="danger"
-                      disabled={status === APPOINTMENT_STATUS.REJECTED}
+                      disabled={status === APPOINTMENT_STATUS.REJECTED || status === APPOINTMENT_STATUS.DISRUPTED}
                       onClick={() => { setRejectingId(appointment.id); setReasonDraft(appointment.rejectionReason || ''); }}
                     >
                       <X size={14} /> Reject

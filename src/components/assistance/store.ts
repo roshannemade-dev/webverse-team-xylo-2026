@@ -303,6 +303,30 @@ export function mapsDirectionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`;
 }
 
+/* ---------- Volunteer roster (Wakanda command metrics) ---------- */
+
+export type VolunteerProfile = {
+  id: string;
+  name: string;
+  role: string;
+  area: string;
+  isAvailable: boolean;
+};
+
+/** Registered peer donors / community volunteers ready for dispatch (demo roster). */
+export const VOLUNTEER_ROSTER: VolunteerProfile[] = [
+  { id: 'vol-01', name: 'Rahul Verma', role: 'Peer donor · O+', area: 'Koregaon Park', isAvailable: true },
+  { id: 'vol-02', name: 'Sneha Kulkarni', role: 'Peer donor · B+', area: 'Baner', isAvailable: true },
+  { id: 'vol-03', name: 'Amit Joshi', role: 'Community volunteer', area: 'Aundh', isAvailable: true },
+  { id: 'vol-04', name: 'Priya Nair', role: 'Peer donor · A+', area: 'Shivajinagar', isAvailable: false },
+  { id: 'vol-05', name: 'Kiran Patil', role: 'Community volunteer', area: 'Wakad', isAvailable: true },
+  { id: 'vol-06', name: 'Meera Iyer', role: 'Peer donor · AB+', area: 'Kothrud', isAvailable: true },
+];
+
+export function getAvailableVolunteerCount(): number {
+  return VOLUNTEER_ROSTER.filter((volunteer) => volunteer.isAvailable).length;
+}
+
 /* ---------- Display helpers ---------- */
 
 export function timeAgo(ts: number): string {
