@@ -58,6 +58,9 @@ export type RequestItem = {
   providerNote?: string;
   patientName?: string;
   priority?: RequestPriority;
+  /** Optional GPS coordinates captured with the assistance request. */
+  lat?: number;
+  lng?: number;
 };
 
 export type AppointmentItem = {
@@ -147,7 +150,7 @@ export function statusLabel(status?: string): string {
 export function statusTone(status?: string): StatusTone {
   const value = clean(statusLabel(status));
   if (value === 'new' || value === 'pending') return 'pending';
-  if (value === 'in progress' || value === 'accepted') return 'active';
+  if (value === 'in progress' || value === 'in review' || value === 'accepted') return 'active';
   if (value === 'confirmed') return 'confirmed';
   if (value === 'completed') return 'completed';
   if (value === 'rejected' || value === 'declined' || value === 'cancelled' || value === 'canceled') return 'rejected';

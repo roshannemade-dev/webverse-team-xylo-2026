@@ -89,6 +89,8 @@ function normalizeRequest(value: unknown): RequestItem | null {
     providerNote: optionalString(item.providerNote),
     patientName: optionalString(item.patientName),
     priority,
+    lat: typeof item.lat === 'number' && Number.isFinite(item.lat) ? item.lat : undefined,
+    lng: typeof item.lng === 'number' && Number.isFinite(item.lng) ? item.lng : undefined,
   };
 }
 

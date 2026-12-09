@@ -10,7 +10,6 @@ import {
   Sparkles,
   Stethoscope,
   Users,
-  XCircle,
 } from 'lucide-react';
 import {
   APPOINTMENT_STATUS,
@@ -26,6 +25,7 @@ import {
   useCareConnectState,
 } from '../../state/careconnectStore';
 import ProviderAppointmentRequests, { type ProviderAppointmentQueueProps } from './ProviderAppointmentRequests';
+import ProviderRequestDesk from './ProviderRequestDesk';
 import './provider.css';
 
 export type ProviderDashboardProps = {
@@ -36,9 +36,8 @@ export type ProviderDashboardProps = {
 };
 
 /**
- * Provider workspace — appointment requests only.
- * Service requests (blood, medicine, transport, emergency help) are handled
- * from the Volunteer side of the team demo, so they are not shown here.
+ * Provider workspace — appointment requests and Provider-routed assistance.
+ * Blood donation requests stay on the Volunteer side of the demo.
  */
 export default function ProviderDashboard({
   onSwitchRole,
@@ -146,7 +145,7 @@ export default function ProviderDashboard({
       </div>
 
       <div className="provider-content-grid">
-        <section className="provider-main-card" aria-label="Appointment requests">
+        <section className="provider-main-card" id="provider-appointments" aria-label="Appointment requests">
           <AppointmentQueueComponent
             appointments={appointments}
             onConfirm={confirmAppointment}
@@ -166,7 +165,7 @@ export default function ProviderDashboard({
             <ul className="provider-routing-list">
               <li><span className="provider-route-icon mint"><CalendarDays size={15} /></span><div><b>Appointment requests</b><small>Provider queue — confirm or reject</small></div></li>
               <li><span className="provider-route-icon volunteer"><Droplets size={15} /></span><div><b>Blood donation</b><small>Volunteer dashboard</small></div></li>
-              <li><span className="provider-route-icon blue"><Users size={15} /></span><div><b>Service requests</b><small>Handled by Volunteers, not Provider</small></div></li>
+              <li><span className="provider-route-icon blue"><Users size={15} /></span><div><b>Service requests</b><small>Provider request desk</small></div></li>
             </ul>
           </section>
 
@@ -180,7 +179,7 @@ export default function ProviderDashboard({
               <li><span><Inbox size={14} /></span>Provider confirms it, or rejects it with a reason.</li>
               <li><span><CheckCircle2 size={14} /></span>Patient sees the status, day, time, and hospital address — or the doctor's reason.</li>
             </ol>
-            <p className="provider-workflow-note"><XCircle size={14} /> Service requests never appear in this workspace.</p>
+            <p className="provider-workflow-note"><CheckCircle2 size={14} /> Provider assistance requests appear in the desk below.</p>
             <div className="provider-side-actions">
               {onSwitchRole && (
                 <button type="button" className="provider-button" onClick={() => onSwitchRole('Patient')}>
@@ -192,6 +191,8 @@ export default function ProviderDashboard({
           </section>
         </aside>
       </div>
+
+      <ProviderRequestDesk onNotify={onNotify} />
     </div>
   );
 }
