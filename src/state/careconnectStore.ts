@@ -97,6 +97,11 @@ function normalizeRequest(value: unknown): RequestItem | null {
     priority,
     lat: typeof item.lat === 'number' && Number.isFinite(item.lat) ? item.lat : undefined,
     lng: typeof item.lng === 'number' && Number.isFinite(item.lng) ? item.lng : undefined,
+    attachmentName: optionalString(item.attachmentName),
+    attachmentType: optionalString(item.attachmentType),
+    attachmentData: optionalString(item.attachmentData),
+    acceptedBy: optionalString(item.acceptedBy),
+    acceptedAt: optionalString(item.acceptedAt),
   };
 }
 
@@ -277,29 +282,49 @@ export function patchAppointment(id: string, patch: Partial<AppointmentItem>): v
 }
 
 /**
- * Volunteer accepts a health-emergency call-out. Records the volunteer and the
- * time on the request; the patient, provider desk and Wakanda bar all update.
+ * Volunteer accepts a patient request: a health-emergency call-out or a
+ * medicine pickup. First responder wins; the patient, provider desk and
+ * Wakanda command bar all update from the same store.
  */
-export function acceptVolunteerEmergency(
+export function acceptVolunteerRequest(
   requestId: string,
   volunteerName: string,
 ): boolean {
   const target = snapshot.requests.find((request) => request.id === requestId);
-  if (!target || target.providerNote?.includes('Accepted by')) return false;
+  if (!target || target.acceptedBy) return false;
+  const now = new Date().toISOString();
   patchRequest(requestId, {
-    status: 'In progress',
-    providerNote: `Accepted by ${volunteerName} — responding to the patient now.`,
-    handledAt: new Date().toISOString(),
+    status: REQUEST_STATUS.IN_PROGRESS,
+    providerNote: `Accepted by ${volunteerName} — ${requestKindLabel(target)}`,
+    acceptedBy: volunteerName,
+    acceptedAt: now,
+    handledAt: now,
   });
   return true;
 }
 
-/** Mark a volunteer-accepted emergency as completed once the patient is helped. */
-export function completeVolunteerEmergency(requestId: string): void {
+function requestKindLabel(request: RequestItem): string {
+  return /medicine|prescription|pharmacy|pickup|pill/i.test(`${request.type} ${request.details}`)
+    ? 'collecting and delivering the medicine now.'
+    : 'responding to the patient now.';
+}
+
+/** Backwards-compatible alias used by the emergency call-out panel. */
+export function acceptVolunteerEmergency(requestId: string, volunteerName: string): boolean {
+  return acceptVolunteerRequest(requestId, volunteerName);
+}
+
+/** Mark a volunteer-accepted request (pickup or emergency) as completed. */
+export function completeVolunteerRequest(requestId: string): void {
   patchRequest(requestId, {
     status: REQUEST_STATUS.COMPLETED,
     handledAt: new Date().toISOString(),
   });
+}
+
+/** Backwards-compatible alias. */
+export function completeVolunteerEmergency(requestId: string): void {
+  completeVolunteerRequest(requestId);
 }
 
 export function patchCapacity(patch: Partial<ProviderCapacity>): void {

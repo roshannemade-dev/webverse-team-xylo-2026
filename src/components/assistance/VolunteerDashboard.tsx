@@ -18,6 +18,8 @@ import {
   Ambulance,
   Radio,
   Building2,
+  Pill,
+  Image as ImageIcon,
 } from 'lucide-react';
 import StatusStepper from './StatusStepper';
 import {
@@ -32,8 +34,16 @@ import {
   type BloodStage,
   type BloodRequest,
 } from './store';
-import { completeVolunteerEmergency, acceptVolunteerEmergency, useCareConnectState } from '../../state/careconnectStore';
-import { isHealthEmergencyRequest, statusLabel } from '../../types/careconnect';
+import {
+  acceptVolunteerRequest,
+  completeVolunteerRequest,
+  useCareConnectState,
+} from '../../state/careconnectStore';
+import {
+  isHealthEmergencyRequest,
+  isMedicinePickupRequest,
+  statusLabel,
+} from '../../types/careconnect';
 import './assistance.css';
 
 /** Primary call-to-action for each stage of the 4-stage blood stepper. */
@@ -100,8 +110,26 @@ export default function VolunteerDashboard() {
     [requests],
   );
 
+  /** Medicine pickups routed to volunteers (prescription/receipt photo optional). */
+  const pickupRequests = useMemo(
+    () =>
+      requests
+        .filter((request) => isMedicinePickupRequest(request))
+        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+    [requests],
+  );
+
+  const respondToPickup = (id: string, patient: string) => {
+    const ok = acceptVolunteerRequest(id, CURRENT_VOLUNTEER.name);
+    setFlash(
+      ok
+        ? `Pickup accepted — collect ${patient}'s medicine and deliver it.`
+        : 'Another volunteer already accepted this pickup.',
+    );
+  };
+
   const respondToEmergency = (id: string, patient: string) => {
-    const ok = acceptVolunteerEmergency(id, CURRENT_VOLUNTEER.name);
+    const ok = acceptVolunteerRequest(id, CURRENT_VOLUNTEER.name);
     setFlash(
       ok
         ? `You are responding to ${patient}'s emergency. Head to the location shown.`
@@ -193,6 +221,94 @@ export default function VolunteerDashboard() {
             )}
           </div>
 
+          <div className="cc-pickup-panel" id="medicine-pickups" aria-label="Medicine pickup requests">
+            <div className="cc-ambulance-head">
+              <span className="cc-pickup-icon"><Pill size={17} aria-hidden="true" /></span>
+              <div>
+                <b>Medicine pickup requests</b>
+                <small>Collect prescriptions from the pharmacy and deliver them to the patient. Photos from the doctor are shown below.</small>
+              </div>
+            </div>
+            {pickupRequests.length === 0 ? (
+              <p className="cc-ambulance-empty">No medicine pickups requested right now.</p>
+            ) : (
+              <div className="cc-ambulance-list">
+                {pickupRequests.map((req) => {
+                  const accepted = Boolean(req.acceptedBy);
+                  const done = statusLabel(req.status) === 'Completed';
+                  const isMine = req.acceptedBy === CURRENT_VOLUNTEER.name;
+                  return (
+                    <div key={req.id} className={`cc-ambulance-row${accepted ? ' accepted' : ''}`}>
+                      <div className="cc-ambulance-row-main">
+                        <span className="cc-pickup-dot"><Pill size={16} aria-hidden="true" /></span>
+                        <div>
+                          <b>{req.patientName || 'Alex Morgan'} · {req.type}</b>
+                          <small><MapPin size={11} aria-hidden="true" /> {req.location}</small>
+                          {req.details && <small>{req.details}</small>}
+                          {req.message && <small>“{req.message}”</small>}
+                          {req.attachmentData && (
+                            <a
+                              className="cc-attachment-link"
+                              href={req.attachmentData}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <ImageIcon size={11} aria-hidden="true" />
+                              {req.attachmentName || 'Prescription / receipt photo'}
+                            </a>
+                          )}
+                          {req.providerNote && <small className="cc-live-status">{req.providerNote}</small>}
+                        </div>
+                      </div>
+                      {req.attachmentData && (
+                        <a
+                          className="cc-attachment-thumb"
+                          href={req.attachmentData}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={req.attachmentName || 'Prescription / receipt photo'}
+                        >
+                          <img src={req.attachmentData} alt={req.attachmentName || 'Prescription or receipt attached by the patient'} />
+                        </a>
+                      )}
+                      <div className="cc-ambulance-row-actions">
+                        {done ? (
+                          <span className="cc-ambulance-accepted">Delivered</span>
+                        ) : accepted ? (
+                          <>
+                            <span className="cc-ambulance-accepted">
+                              {isMine ? 'You accepted this pickup' : `Accepted by ${req.acceptedBy}`}
+                            </span>
+                            <button
+                              type="button"
+                              className="cc-fulfill deliver"
+                              onClick={() => { completeVolunteerRequest(req.id); setFlash('Pickup marked delivered.'); }}
+                            >
+                              <Check size={15} aria-hidden="true" /> Mark delivered
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="cc-fulfill"
+                            onClick={() => respondToPickup(req.id, req.patientName || 'the patient')}
+                          >
+                            <Pill size={15} aria-hidden="true" /> Accept pickup
+                          </button>
+                        )}
+                        {typeof req.lat === 'number' && typeof req.lng === 'number' && (
+                          <a className="cc-map-inline" href={mapsDirectionsUrl(req.lat, req.lng)} target="_blank" rel="noreferrer">
+                            <ExternalLink size={10} aria-hidden="true" /> Navigate
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           <div className="cc-emergency-panel" id="emergency-calls" aria-label="Health emergency call-outs">
             <div className="cc-ambulance-head">
               <span className="cc-emergency-icon"><Siren size={17} aria-hidden="true" /></span>
@@ -229,7 +345,7 @@ export default function VolunteerDashboard() {
                             <button
                               type="button"
                               className="cc-fulfill deliver"
-                              onClick={() => { completeVolunteerEmergency(req.id); setFlash('Emergency marked completed.'); }}
+                              onClick={() => { completeVolunteerRequest(req.id); setFlash('Emergency marked completed.'); }}
                             >
                               <Check size={15} aria-hidden="true" /> Mark completed
                             </button>
