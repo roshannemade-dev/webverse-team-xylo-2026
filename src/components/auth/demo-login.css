@@ -1138,3 +1138,289 @@
     display: none;
   }
 }
+
+/* ---------- profile page tabs ---------- */
+.profile-tabs {
+  display: flex;
+  gap: 4px;
+  background: #f0f6f4;
+  border-radius: 9px;
+  padding: 4px;
+  margin-bottom: 14px;
+}
+
+.profile-tabs button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7d948e;
+}
+
+.profile-tabs button.is-active {
+  background: #fff;
+  color: #187d6d;
+  box-shadow: 0 2px 7px #27554715;
+}
+
+/* ---------- compact photo block ---------- */
+.profile-photo-compact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #f8fcfb;
+  border: 1px solid #eaf2ef;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.profile-photo-sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #e3f4ee;
+  color: #1e8b79;
+  border: 1px solid #dcebe5;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.profile-photo-sm img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo-compact-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-photo-compact-actions b {
+  display: block;
+  font-size: 11px;
+  color: #33534d;
+}
+
+.profile-photo-compact-actions small {
+  display: block;
+  font-size: 9px;
+  color: #a0b2ac;
+  margin-top: 2px;
+}
+
+.profile-photo-icons {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.profile-icon-btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d9e9e3;
+  background: #fff;
+  border-radius: 7px;
+  color: #2d8d7c;
+  padding: 0;
+}
+
+.profile-icon-btn:hover {
+  background: #eef8f4;
+  border-color: #b9ded3;
+}
+
+.profile-icon-btn.danger {
+  color: #b9796a;
+  border-color: #eddbd5;
+}
+
+.profile-icon-btn.danger:hover {
+  background: #fdf3f1;
+  border-color: #e7c7be;
+}
+
+/* ---------- details form layout ---------- */
+.profile-field-row {
+  display: flex;
+  gap: 10px;
+}
+
+.profile-field-row .profile-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-field-row .profile-field.narrow {
+  flex: 0 0 84px;
+}
+
+.profile-preview {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #93a8a1;
+  margin-bottom: 4px;
+}
+
+.profile-preview svg {
+  color: #7cbcab;
+  flex-shrink: 0;
+}
+
+.profile-preview b {
+  color: #5a7a71;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 560px) {
+  .profile-photo-compact {
+    padding: 9px 10px;
+  }
+
+  .profile-photo-sm {
+    width: 38px;
+    height: 38px;
+  }
+
+  .profile-field-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .profile-field-row .profile-field.narrow {
+    flex: 1;
+  }
+}
+
+/* ---------- vehicle picker (volunteer only) ---------- */
+.vehicle-picker {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.vehicle-picker button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #dfeae5;
+  background: #fff;
+  border-radius: 9px;
+  padding: 11px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6d8a82;
+}
+
+.vehicle-picker button:hover {
+  border-color: #b8ded3;
+  background: #f7fcfa;
+}
+
+.vehicle-picker button.is-selected {
+  border-color: #188c79;
+  background: #eaf7f2;
+  color: #157a68;
+  box-shadow: inset 0 0 0 1px #188c79;
+}
+
+.vehicle-picker button svg {
+  color: #5fa695;
+}
+
+.vehicle-picker button.is-selected svg {
+  color: #188c79;
+}
+
+/* volunteer tag on the login card */
+.login-vehicle-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #2a8d7c;
+  background: #eaf7f2;
+  border-radius: 20px;
+  padding: 3px 8px;
+}
+
+.login-vehicle-tag svg {
+  color: #35a08b;
+}
+
+/* ---------- login step 2: choose your name ---------- */
+.login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e4ede9;
+  background: #fbfefd;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #5d817a;
+  margin-bottom: 11px;
+}
+
+.login-back:hover {
+  background: #f1f9f6;
+  border-color: #c9e4da;
+  color: #187d6d;
+}
+
+.login-role-summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: #f3faf7;
+  border: 1px solid #e2f0ea;
+  border-radius: 10px;
+  padding: 11px 13px;
+  margin-bottom: 4px;
+}
+
+.login-role-summary b {
+  display: block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  color: #2b524a;
+}
+
+.login-role-summary small {
+  display: block;
+  font-size: 10px;
+  color: #8ba49b;
+  margin-top: 3px;
+}
+
+.login-role-summary .login-role-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}

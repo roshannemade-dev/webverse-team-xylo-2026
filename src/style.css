@@ -11,3 +11,84 @@
 .type-list:focus-within{outline:3px solid #8acfc2;outline-offset:1px}
 .type-list svg{color:#7e9a92;pointer-events:none;flex-shrink:0}
 @media(max-width:440px){.type-list{width:100%}.type-list select{flex:1}}
+
+/* ---------- Wakanda Medical Response System command bar ---------- */
+.wakanda-bar{margin-top:18px;border:1px solid #dcebe6;background:linear-gradient(120deg,#0f3b3a,#154c4a);border-radius:14px;padding:16px 18px;color:#eaf7f3;box-shadow:0 10px 28px #0d3f3a1f}
+.wakanda-heading{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.wakanda-live{width:32px;height:32px;border-radius:9px;background:#ffffff1f;display:grid;place-items:center;color:#8ef0d6;position:relative}
+.wakanda-live:after{content:'';position:absolute;inset:0;border-radius:9px;border:1px solid #8ef0d655;animation:wakanda-pulse 2.4s infinite}
+@keyframes wakanda-pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.18);opacity:0}}
+.wakanda-kicker{font-size:8px;letter-spacing:1.6px;font-weight:800;color:#8bd7c4}
+.wakanda-heading h2{font-size:14px;letter-spacing:-.2px;margin-top:3px}
+.wakanda-badge{margin-left:auto;font-size:8px;letter-spacing:1.1px;font-weight:800;color:#a8ece0;border:1px solid #ffffff2e;border-radius:20px;padding:6px 10px;white-space:nowrap}
+.wakanda-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.wakanda-metric{background:#ffffff12;border:1px solid #ffffff1f;border-radius:10px;padding:11px;display:flex;gap:9px;position:relative;color:#e7fbf5}
+.wakanda-metric-icon{width:29px;height:29px;border-radius:8px;background:#ffffff1a;display:grid;place-items:center;color:#9fe9d7;flex:0 0 auto}
+.wakanda-metric small{display:block;font-size:8px;letter-spacing:.6px;text-transform:uppercase;color:#a9d8ce;line-height:1.4;min-height:22px}
+.wakanda-metric b{font:800 20px 'Plus Jakarta Sans';display:block;margin-top:2px}
+.wakanda-metric p{font-size:9px;color:#9ecdc2;margin-top:3px;line-height:1.4}
+.wakanda-metric.alert{background:#f2563d1f;border-color:#ff8f7a6b}
+.wakanda-metric.alert .wakanda-metric-icon{background:#ff725650;color:#ffd9d1}
+.wakanda-metric.alert b{color:#ffb4a4}
+.wakanda-alert-tag{position:absolute;top:9px;right:9px;background:#ff6a4d;color:#fff;border-radius:20px;font-size:7px;font-weight:800;letter-spacing:.6px;padding:3px 6px}
+
+/* ---------- Patient disruption alert ---------- */
+.patient-disruption-alert{display:flex;gap:12px;align-items:flex-start;margin-top:18px;border:1px solid #f7b3a5;background:linear-gradient(120deg,#fff2ef,#ffe9e3);border-radius:12px;padding:16px 18px;color:#8c3626;box-shadow:0 8px 22px #f0a08e33}
+.disruption-icon{width:38px;height:38px;border-radius:10px;background:#e8543b;color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.patient-disruption-alert b{font-size:13px;display:block}
+.patient-disruption-alert p{font-size:11.5px;line-height:1.6;margin-top:6px;color:#9a4a39}
+.disruption-cta{margin-top:11px;border:0;background:#d9442b;color:#fff;border-radius:7px;padding:9px 13px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.disruption-cta:hover{background:#bc3722}
+.appointment-decision-box.disrupted{border-left:3px solid #e8543b;background:#fff4f1}
+.appointment-decision-box.disrupted b{color:#a03b28;display:flex;gap:6px;align-items:center;font-size:11.5px}
+.appointment-decision-box.disrupted p{font-size:11px;color:#9a5545;margin-top:6px}
+.appointment-decision-box.disrupted small{display:block;font-size:9.5px;color:#b07261;margin-top:8px}
+.disrupted-reschedule-btn{margin-top:11px;border:0;background:#d9442b;color:#fff;border-radius:6px;padding:9px 12px;font-size:10.5px;font-weight:700}
+.doctor-card .availability.unavailable{color:#c0563f}
+.doctor-card .availability.unavailable span{background:#e0704f}
+.doctor-buttons button:disabled{background:#eef2f0;border-color:#e3e9e6;color:#9aada6;cursor:not-allowed}
+
+/* ---------- Reschedule modal ---------- */
+.reschedule-modal .disrupted-summary{background:#fff4f1;border:1px solid #f6c3b8;border-radius:9px;padding:11px 13px;display:grid;gap:4px;margin-top:14px}
+.reschedule-modal .disrupted-summary b{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#b5533c}
+.reschedule-modal .disrupted-summary span{font-size:11px;color:#93594a}
+.reschedule-doctors{display:grid;gap:7px;max-height:196px;overflow:auto;padding-right:3px}
+.reschedule-doctors button{display:flex;align-items:center;gap:10px;border:1px solid #e4ece9;background:#fff;border-radius:9px;padding:8px 10px;text-align:left;color:#33544d}
+.reschedule-doctors button.chosen{border-color:#188c79;background:#eef9f5;box-shadow:0 0 0 1px #188c7933}
+.reschedule-doctors img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+.reschedule-doctors b{display:block;font-size:11.5px}
+.reschedule-doctors small{display:block;font-size:9.5px;color:#8ba098;margin-top:3px}
+.reschedule-note{display:block;font-size:9.5px;color:#93a8a1;margin-top:9px;text-align:center}
+.confirm:disabled{background:#c5d8d1;cursor:not-allowed}
+
+@media(max-width:900px){.wakanda-metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wakanda-bar{padding:13px}.wakanda-badge{display:none}.wakanda-metrics{grid-template-columns:1fr}.patient-disruption-alert{padding:13px}.reschedule-doctors{max-height:none}}
+.disruption-body{flex:1;min-width:0}
+.disruption-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ffffffb8;border:1px solid #f8cdc3;border-radius:9px;padding:9px 11px;margin-top:9px;flex-wrap:wrap}
+.disruption-row span{display:block;font-size:11.5px;font-weight:700;color:#953c2b}
+.disruption-row small{display:block;font-size:10px;color:#a86a59;margin-top:3px}
+.disruption-row .disruption-cta{margin-top:0}
+.disruption-footnote{display:block;font-size:9.5px;color:#ad7161;margin-top:9px}
+
+/* ---------- Patient homepage: emergency blood request status ---------- */
+.patient-blood-tracker{display:flex;gap:13px;align-items:flex-start;margin-top:18px;background:linear-gradient(120deg,#fff7f5,#fff1ee);border:1px solid #f6d6cd;border-radius:12px;padding:14px 16px;box-shadow:0 8px 22px #f3b6a522}
+.blood-tracker-icon{width:38px;height:38px;border-radius:10px;background:#fde4dd;color:#d9524a;display:grid;place-items:center;flex:0 0 auto}
+.blood-tracker-body{flex:1;min-width:0}
+.blood-tracker-body>b{display:block;font-size:12.5px;color:#8f3a30}
+.blood-tracker-body>small{display:block;font-size:10px;color:#a8776c;margin-top:3px}
+.blood-tracker-body .cc-stepper{margin-top:9px;max-width:420px}
+.blood-tracker-body .cc-label{color:#a8776c}
+.blood-tracker-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
+.blood-tracker-link{border:0;background:#fff;color:#c0452f;border:1px solid #f3c9be;border-radius:7px;padding:7px 10px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+
+.patient-blood-list{margin-top:18px;border:1px solid #f4ddd6;background:#fffaf9;border-radius:10px;padding:14px}
+.patient-blood-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.patient-blood-heading b{font-size:11.5px;color:#8f3a30}
+.patient-blood-heading small{font-size:9.5px;color:#ab7f74}
+.patient-blood-row{border-top:1px solid #f7e6e0;padding:11px 0}
+.patient-blood-row:first-of-type{border-top:0;padding-top:0}
+.patient-blood-top{display:flex;align-items:center;gap:11px}
+.patient-blood-row .cc-stepper{margin-top:9px}
+@media(max-width:760px){.patient-blood-tracker{flex-wrap:wrap}.blood-tracker-side{width:100%;align-items:flex-start}.patient-blood-heading{flex-direction:column;gap:3px}}
+.blood-tracker-ambulance{display:block;font-size:10px;color:#c0452f !important;font-weight:600;margin-top:4px !important}
+.blood-ambulance-line{display:block;font-size:9.5px;color:#a85541 !important;font-weight:600;margin-top:3px !important}

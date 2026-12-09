@@ -8,7 +8,6 @@ import {
   MapPin,
   Map as MapIcon,
   MessageCircle,
-  Phone,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -45,7 +44,6 @@ export default function ProviderRequestForm({
 }) {
   const [medicine, setMedicine] = useState('');
   const [doctor, setDoctor] = useState('');
-  const [transportType, setTransportType] = useState('');
   const [location, setLocation] = useState('');
   const [message, setMessage] = useState('');
   const [successAt, setSuccessAt] = useState<number | null>(null);
@@ -111,13 +109,6 @@ export default function ProviderRequestForm({
       }
       details = `${medicine.trim()} · ${doctor.trim()}`;
     }
-    if (requestType === 'Emergency transport') {
-      if (!transportType) {
-        setError('Please choose a transport type.');
-        return;
-      }
-      details = transportType;
-    }
 
     const finalLocation =
       location.trim() ||
@@ -140,7 +131,6 @@ export default function ProviderRequestForm({
 
     setMedicine('');
     setDoctor('');
-    setTransportType('');
     setLocation('');
     setMessage('');
     setError('');
@@ -211,28 +201,6 @@ export default function ProviderRequestForm({
                 </select>
               </div>
             </>
-          )}
-
-          {requestType === 'Emergency transport' && (
-            <div className="cc-field full">
-              <label htmlFor="cp-transport">Transport type</label>
-              <select
-                id="cp-transport"
-                value={transportType}
-                onChange={(event) => {
-                  setTransportType(event.target.value);
-                  setError('');
-                }}
-                required
-              >
-                <option value="" disabled>
-                  Select transport type
-                </option>
-                <option>Ambulance</option>
-                <option>Accessible vehicle</option>
-                <option>Volunteer transport</option>
-              </select>
-            </div>
           )}
 
           <div className="cc-field full">
@@ -379,13 +347,6 @@ export default function ProviderRequestForm({
         <button type="submit" className="cc-submit provider">
           <Icon size={17} aria-hidden="true" /> Submit Provider Request
         </button>
-
-        <div className="cc-disclaimer" style={{ marginTop: 12 }}>
-          <Phone size={15} aria-hidden="true" />
-          <span>
-            For immediate danger, call your local emergency number.
-          </span>
-        </div>
 
         {successAt && (
           <div className="cc-success" role="status" aria-live="polite">

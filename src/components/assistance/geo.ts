@@ -77,3 +77,46 @@ export function useGpsCapture() {
 
   return { coords, locating, error, capture, reset };
 }
+
+/**
+ * Live-location watcher for transport requests.
+ * start() begins watching the device position and calls onUpdate for every
+ * reading (and for the first one immediately). stop() clears the watch.
+ * If geolocation is unavailable or denied, onError receives a message.
+ */
+export function useLiveLocation() {
+  const [watching, setWatching] = useState(false);
+  const [latest, setLatest] = useState<GpsCoords | null>(null);
+  const [error, setError] = useState('');
+
+  const stop = useCallback(() => {
+    setWatching(false);
+  }, []);
+
+  const start = useCallback((onUpdate: (coords: GpsCoords) => void, onError?: (message: string) => void) => {
+    if (!('geolocation' in navigator)) {
+      const message = 'Live location is not supported in this browser — type the address instead.';
+      setError(message);
+      onError?.(message);
+      return;
+    }
+    setError('');
+    setWatching(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setLatest(coords);
+        onUpdate(coords);
+      },
+      () => {
+        const message = 'Live location permission denied — the responder can still use the hospital address.';
+        setError(message);
+        setWatching(false);
+        onError?.(message);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
+  }, []);
+
+  return { watching, latest, error, start, stop };
+}

@@ -10,7 +10,7 @@ import {
   MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
-import { formatWhen, type RequestItem } from '../../types/careconnect';
+import { formatWhen, isVolunteerRequest, type RequestItem } from '../../types/careconnect';
 import { replaceRequests, useCareConnectState } from '../../state/careconnectStore';
 import { mapsDirectionsUrl } from '../assistance/store';
 import ProviderStatusStepper from './ProviderStatusStepper';
@@ -46,7 +46,9 @@ export default function ProviderRequestDesk({
       requests.filter(
         (request) =>
           request.destination === 'Provider' &&
-          isProviderRequestType(request.type),
+          isProviderRequestType(request.type) &&
+          // Medicine pickup now belongs to volunteers — never show it here.
+          !isVolunteerRequest(request),
       ),
     [requests],
   );
@@ -122,8 +124,8 @@ export default function ProviderRequestDesk({
           <div className="section-kicker">PROVIDER ASSISTANCE</div>
           <h2>Patient assistance requests</h2>
           <p>
-            Medicine pickup, emergency transport, and health emergency requests
-            arrive here. Blood requests stay with Volunteers.
+            Medicine pickup and health emergency requests arrive here. Blood
+            requests stay with Volunteers.
           </p>
         </div>
       </div>
@@ -187,8 +189,7 @@ export default function ProviderRequestDesk({
                 onChange={(event) => setTypeFilter(event.target.value)}
               >
                 <option value="All">All request types</option>
-                <option>Prescription medicine pickup</option>
-                <option>Emergency transport</option>
+                {/* Medicine pickup moved to the Volunteer desk — do not offer it here. */}
                 <option>Health emergency</option>
               </select>
             </span>
@@ -232,7 +233,7 @@ export default function ProviderRequestDesk({
               </b>
               <p>
                 {inbox.length === 0
-                  ? 'Switch to the Patient view and submit a medicine, transport, or emergency request to see it here.'
+                  ? 'Switch to the Patient view and submit a medicine or health emergency request to see it here.'
                   : 'Try another status or request type filter.'}
               </p>
             </div>
@@ -257,13 +258,7 @@ export default function ProviderRequestDesk({
                         <b>
                           {request.patientName || 'Alex Morgan'}
                           <span
-                            className={`cp-request-type-badge ${
-                              urgent
-                                ? 'emergency'
-                                : request.type === 'Emergency transport'
-                                  ? 'transport'
-                                  : ''
-                            }`}
+                            className={`cp-request-type-badge ${urgent ? 'emergency' : ''}`}
                           >
                             {request.type}
                           </span>
@@ -397,12 +392,9 @@ export default function ProviderRequestDesk({
             </span>
             <h3>Good to know</h3>
             <p>
-              Blood requests route <b>only</b> to volunteers. Medicine,
-              transport and health emergencies are handled here.
+              Blood requests route <b>only</b> to volunteers. Medicine pickups
+              and health emergencies are handled here.
             </p>
-            <div className="guidance-note">
-              For urgent situations, call your local emergency number.
-            </div>
           </div>
         </aside>
       </div>

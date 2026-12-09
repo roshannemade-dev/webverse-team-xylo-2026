@@ -5,9 +5,11 @@ import {
   Check,
   Clock3,
   MapPin,
+  CalendarClock,
   RotateCcw,
   Search,
   Stethoscope,
+  TriangleAlert,
   UserRound,
   X,
 } from 'lucide-react';
@@ -31,6 +33,8 @@ export type ProviderAppointmentQueueProps = {
   onReject: (appointment: AppointmentItem, reason?: string) => void;
   onReopen?: (appointment: AppointmentItem) => void;
   onLoadSample?: () => void;
+  /** Opens the provider reschedule dialog (any appointment, any status, manual time). */
+  onReschedule?: (appointment: AppointmentItem) => void;
 };
 
 const REJECTION_REASONS = [
@@ -39,7 +43,7 @@ const REJECTION_REASONS = [
   'This service is not available at the selected hospital.',
 ] as const;
 
-const statusFilters = ['All', 'Pending', 'Confirmed', 'Rejected'] as const;
+const statusFilters = ['All', 'Pending', 'Confirmed', 'Disrupted', 'Rejected'] as const;
 
 export default function ProviderAppointmentRequests({
   appointments,
@@ -47,6 +51,7 @@ export default function ProviderAppointmentRequests({
   onReject,
   onReopen,
   onLoadSample,
+  onReschedule,
 }: ProviderAppointmentQueueProps) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('All');
@@ -76,7 +81,7 @@ export default function ProviderAppointmentRequests({
 
       <div className="provider-info-banner">
         <BadgeCheck size={17} aria-hidden="true" />
-        <span>Confirming creates a demo reference ID such as <b>HC-1048</b>. Rejecting uses the shared <b>Rejected</b> status.</span>
+        <span>Confirming creates a reference ID such as <b>HC-1048</b>. Rejecting uses the shared <b>Rejected</b> status.</span>
       </div>
 
       <div className="provider-filters">
@@ -141,8 +146,16 @@ export default function ProviderAppointmentRequests({
                   <div className="provider-appointment-title">
                     <h3>{appointment.doctor}</h3>
                     <p><Stethoscope size={13} /> {appointment.specialty}</p>
+                    <p className="provider-patient-line">
+                      <UserRound size={13} /> Patient: <b>{appointment.patientName || 'Alex Morgan'}</b>
+                    </p>
                   </div>
                   <span className={`status-pill ${statusTone(status)}`}>{statusLabel(status)}</span>
+                </div>
+
+                <div className="provider-name-pair" aria-label="Doctor and patient">
+                  <span><Stethoscope size={13} aria-hidden="true" /><small>Doctor</small><b>{appointment.doctor}</b></span>
+                  <span><UserRound size={13} aria-hidden="true" /><small>Patient</small><b>{appointment.patientName || 'Alex Morgan'}</b></span>
                 </div>
 
                 {(() => {
@@ -160,9 +173,15 @@ export default function ProviderAppointmentRequests({
                   );
                 })()}
 
+                {appointment.rescheduleNote && (
+                  <p className="provider-reschedule-note">
+                    <CalendarClock size={14} aria-hidden="true" /> {appointment.rescheduleNote}
+                  </p>
+                )}
+
                 {appointment.referenceId && (
                   <div className="provider-reference">
-                    <BadgeCheck size={15} aria-hidden="true" /> Demo reference ID <b>{appointment.referenceId}</b>
+                    <BadgeCheck size={15} aria-hidden="true" /> Reference ID <b>{appointment.referenceId}</b>
                   </div>
                 )}
 
@@ -170,6 +189,15 @@ export default function ProviderAppointmentRequests({
                   <p className="provider-rejection-reason">
                     <X size={14} aria-hidden="true" /> Reason sent to patient: “{appointment.rejectionReason}”
                   </p>
+                )}
+
+                {status === APPOINTMENT_STATUS.DISRUPTED && (
+                  <div className="provider-disrupted-note">
+                    <TriangleAlert size={15} aria-hidden="true" />
+                    <span>
+                      Doctor marked unavailable — this booking is disrupted. The patient has been alerted and can reschedule to another available doctor.
+                    </span>
+                  </div>
                 )}
 
                 {rejectingId === appointment.id ? (
@@ -219,10 +247,15 @@ export default function ProviderAppointmentRequests({
                   </div>
                 ) : (
                   <div className="provider-card-actions" aria-label={`Actions for ${appointment.doctor} appointment`}>
+                    {onReschedule && (
+                      <button type="button" className="reschedule" onClick={() => onReschedule(appointment)}>
+                        <CalendarClock size={14} /> Reschedule
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="success"
-                      disabled={status === APPOINTMENT_STATUS.CONFIRMED}
+                      disabled={status === APPOINTMENT_STATUS.CONFIRMED || status === APPOINTMENT_STATUS.DISRUPTED}
                       onClick={() => onConfirm(appointment)}
                     >
                       <Check size={14} /> Confirm
@@ -230,14 +263,14 @@ export default function ProviderAppointmentRequests({
                     <button
                       type="button"
                       className="danger"
-                      disabled={status === APPOINTMENT_STATUS.REJECTED}
+                      disabled={status === APPOINTMENT_STATUS.REJECTED || status === APPOINTMENT_STATUS.DISRUPTED}
                       onClick={() => { setRejectingId(appointment.id); setReasonDraft(appointment.rejectionReason || ''); }}
                     >
                       <X size={14} /> Reject
                     </button>
                     {terminal && onReopen && (
                       <button type="button" className="ghost" onClick={() => onReopen(appointment)}>
-                        <RotateCcw size={14} /> Reopen for demo
+                        <RotateCcw size={14} /> Reopen request
                       </button>
                     )}
                   </div>

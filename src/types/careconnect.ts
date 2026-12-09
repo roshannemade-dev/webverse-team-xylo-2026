@@ -15,6 +15,7 @@ export const STORAGE_KEYS = {
   requests: 'careconnect-requests',
   appointments: 'careconnect-appointments',
   capacity: 'careconnect-provider-capacity',
+  doctorAvailability: 'careconnect-doctor-availability',
 } as const;
 
 export const REQUEST_STATUS = {
@@ -28,12 +29,17 @@ export const APPOINTMENT_STATUS = {
   PENDING: 'Pending',
   CONFIRMED: 'Confirmed',
   REJECTED: 'Rejected',
+  /** Phase 2: booking whose doctor was marked unavailable after it was made. */
+  DISRUPTED: 'Disrupted',
 } as const;
 
 export const PROVIDER_REQUEST_TYPES = [
-  'Prescription medicine pickup',
-  'Emergency transport',
   'Health emergency',
+] as const;
+
+/** Medicine pickup is handled by volunteers, not providers. */
+export const VOLUNTEER_REQUEST_TYPES = [
+  'Prescription medicine pickup',
 ] as const;
 
 export const BLOOD_REQUEST_TYPES = ['Blood donation request'] as const;
@@ -82,6 +88,8 @@ export type AppointmentItem = {
   handledAt?: string;
   providerNote?: string;
   patientName?: string;
+  /** Provider-side reschedule note ("Rescheduled from Dr. X · Dec 9, 10:30 AM"). */
+  rescheduleNote?: string;
 };
 
 export type ProviderCapacity = {
@@ -103,14 +111,22 @@ function matchesKnownType(type: string, knownType: string): boolean {
 
 /** Blood donation is always a Volunteer request, even if older data has a bad destination. */
 export function isBloodDonationRequest(request: RequestItem): boolean {
+  // A volunteer supply task (medicine pickup) is never a blood request.
+  if (isVolunteerSupplyRequest(request)) return false;
+  if (PROVIDER_REQUEST_TYPES.some((type) => matchesKnownType(request.type, type))) return false;
   const text = `${request.type} ${request.details}`;
   if (/blood|donor|donation/i.test(text)) return true;
-  if (PROVIDER_REQUEST_TYPES.some((type) => matchesKnownType(request.type, type))) return false;
   return request.destination === 'Volunteer';
 }
 
+/** Medicine pickup — routed to volunteers, handled with the volunteer stepper. */
+export function isVolunteerSupplyRequest(request: RequestItem): boolean {
+  return VOLUNTEER_REQUEST_TYPES.some((type) => matchesKnownType(request.type, type));
+}
+
 export function isProviderRequest(request: RequestItem): boolean {
-  if (isBloodDonationRequest(request)) return false;
+  // Volunteer work (blood + medicine pickup) never lands in the provider desk.
+  if (isVolunteerRequest(request) || isVolunteerSupplyRequest(request)) return false;
   return (
     request.destination === 'Provider' ||
     PROVIDER_REQUEST_TYPES.some((type) => matchesKnownType(request.type, type))
@@ -118,8 +134,22 @@ export function isProviderRequest(request: RequestItem): boolean {
 }
 
 export function isVolunteerRequest(request: RequestItem): boolean {
-  return isBloodDonationRequest(request);
+  return isBloodDonationRequest(request) || isVolunteerSupplyRequest(request);
 }
+
+/** Health-emergency calls: routed to Providers, but volunteers can respond too. */
+export function isHealthEmergencyRequest(request: RequestItem): boolean {
+  if (isBloodDonationRequest(request)) return false;
+  return /health emergency|emergency|urgent/i.test(`${request.type} ${request.details}`);
+}
+
+/** Requests a volunteer can act on: blood donation or a health emergency call-out. */
+export function isVolunteerActionableRequest(request: RequestItem): boolean {
+  return isVolunteerRequest(request) || isHealthEmergencyRequest(request);
+}
+
+export const VOLUNTEER_RESPONSE_STATUSES = ['Responding', 'Responded', 'Completed'] as const;
+export type VolunteerResponseStatus = (typeof VOLUNTEER_RESPONSE_STATUSES)[number];
 
 export function isUrgentRequest(request: RequestItem): boolean {
   return (
@@ -140,6 +170,7 @@ export function normalizeRequestStatus(status?: string): string {
 export function normalizeAppointmentStatus(status?: string): string {
   const value = (status || APPOINTMENT_STATUS.PENDING).trim();
   if (clean(value) === 'declined') return APPOINTMENT_STATUS.REJECTED;
+  if (clean(value) === 'disrupted') return APPOINTMENT_STATUS.DISRUPTED;
   return value;
 }
 
@@ -149,6 +180,7 @@ export function statusLabel(status?: string): string {
 
 export function statusTone(status?: string): StatusTone {
   const value = clean(statusLabel(status));
+  if (value === 'disrupted') return 'rejected';
   if (value === 'new' || value === 'pending') return 'pending';
   if (value === 'in progress' || value === 'in review' || value === 'accepted') return 'active';
   if (value === 'confirmed') return 'confirmed';
@@ -202,6 +234,57 @@ export function appointmentPlace(appointment: Pick<AppointmentItem, 'doctor' | '
 export const DEFAULT_REJECTION_REASON =
   'The doctor is unavailable for the selected slot. Please choose another date or doctor.';
 
+/* ---------- Doctor directory & Phase 2 availability ---------- */
+
+/** Shared doctor directory — the same doctors the Patient books with and the Provider manages. */
+export type DoctorProfile = {
+  id: string;
+  name: string;
+  specialty: string;
+  hospital: string;
+  address: string;
+  experience: string;
+  image: string;
+  rating: string;
+  color: string;
+};
+
+export const DOCTOR_DIRECTORY: DoctorProfile[] = [
+  { id: 'dr-sarah-mitchell', name: 'Dr. Sarah Mitchell', specialty: 'Cardiology', hospital: 'Green Valley Hospital', address: 'Green Valley Road, Koregaon Park, Pune – 411001', experience: '12 years experience', image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&crop=faces', rating: '4.9', color: '#dcefeb' },
+  { id: 'dr-james-wilson', name: 'Dr. James Wilson', specialty: 'General Medicine', hospital: 'Kenisha Medical Center', address: 'FC Road, Shivajinagar, Pune – 411005', experience: '10 years experience', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&crop=faces', rating: '4.8', color: '#e4eee9' },
+  { id: 'dr-emily-chen', name: 'Dr. Emily Chen', specialty: 'Pediatrics', hospital: 'SA Bayath Clinic', address: 'Baner Road, Baner, Pune – 411045', experience: '8 years experience', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=400&fit=crop&crop=faces', rating: '4.9', color: '#f2eae0' },
+  { id: 'dr-priya-sharma', name: 'Dr. Priya Sharma', specialty: 'Dermatology', hospital: 'Green Valley Hospital', address: 'Green Valley Road, Koregaon Park, Pune – 411001', experience: '9 years experience', image: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=400&fit=crop&crop=faces', rating: '4.8', color: '#e8f0e4' },
+  { id: 'dr-michael-brown', name: 'Dr. Michael Brown', specialty: 'Orthopedics', hospital: 'Kenisha Medical Center', address: 'FC Road, Shivajinagar, Pune – 411005', experience: '14 years experience', image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&h=400&fit=crop&crop=faces', rating: '4.7', color: '#e6ecf5' },
+  { id: 'dr-anita-desai', name: 'Dr. Anita Desai', specialty: 'Neurology', hospital: 'SA Bayath Clinic', address: 'Baner Road, Baner, Pune – 411045', experience: '11 years experience', image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=400&fit=crop&crop=faces', rating: '4.9', color: '#f0e8f5' },
+];
+
+/** Availability map keyed by doctor name (appointments reference doctors by name). Missing = available. */
+export type DoctorAvailability = Record<string, boolean>;
+
+export function isDoctorAvailable(availability: DoctorAvailability | undefined, doctorName: string): boolean {
+  return availability?.[doctorName] !== false;
+}
+
+export function availableDoctorCount(availability: DoctorAvailability | undefined): number {
+  return DOCTOR_DIRECTORY.filter((doctor) => isDoctorAvailable(availability, doctor.name)).length;
+}
+
+/** Active bookings (Pending or Confirmed) that a doctor's unavailability would disrupt. */
+export function activeAppointmentsForDoctor(appointments: AppointmentItem[], doctorName: string): AppointmentItem[] {
+  return appointments.filter(
+    (appointment) =>
+      appointment.doctor === doctorName &&
+      (normalizeAppointmentStatus(appointment.status) === APPOINTMENT_STATUS.PENDING ||
+        normalizeAppointmentStatus(appointment.status) === APPOINTMENT_STATUS.CONFIRMED),
+  );
+}
+
+export function disruptedAppointmentCount(appointments: AppointmentItem[]): number {
+  return appointments.filter(
+    (appointment) => normalizeAppointmentStatus(appointment.status) === APPOINTMENT_STATUS.DISRUPTED,
+  ).length;
+}
+
 export function formatShortDate(value: string): string {
   const date = new Date(value);
   if (!value || Number.isNaN(date.getTime())) return value;
@@ -210,14 +293,12 @@ export function formatShortDate(value: string): string {
 
 export function shortRequestType(type: string): string {
   if (/medicine|prescription|pill/i.test(type)) return 'Medicine pickup';
-  if (/transport|ambulance/i.test(type)) return 'Emergency transport';
   if (/health emergency|urgent/i.test(type)) return 'Health emergency';
   return type;
 }
 
-export function requestIconKind(type: string): 'medicine' | 'transport' | 'emergency' | 'general' {
+export function requestIconKind(type: string): 'medicine' | 'emergency' | 'general' {
   if (/medicine|prescription|pill/i.test(type)) return 'medicine';
-  if (/transport|ambulance/i.test(type)) return 'transport';
   if (/emergency|urgent/i.test(type)) return 'emergency';
   return 'general';
 }
