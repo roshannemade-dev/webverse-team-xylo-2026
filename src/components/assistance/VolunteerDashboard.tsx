@@ -238,7 +238,7 @@ export default function VolunteerDashboard() {
         </section>
 
         {/* ---------- Aside ---------- */}
-        <aside className="workspace-aside">
+        <aside className="workspace-aside" id="response-guide">
           <div className="side-card guidance">
             <span className="side-icon"><HeartHandshake size={18} aria-hidden="true" /></span>
             <h3>How fulfilling works</h3>

@@ -1,0 +1,89 @@
+/* CareConnect — Provider Assistance
+   Provider-specific accents layered on the shared assistance (cc-*) design
+   system used by the emergency blood and community help modules. */
+
+/* Dedicated Provider page hero — teal/blue counterpart of the blood page. */
+.cc-page-hero.provider {
+  background: linear-gradient(112deg, #145f63 0%, #188c79 55%, #276e9e 120%);
+}
+.cc-page-hero.provider .cc-page-back {
+  color: #e5fff6;
+}
+.cc-page-hero.provider .cc-page-kicker {
+  color: #c1eee2;
+}
+.cc-page-hero.provider h1 em {
+  color: #c0eadc;
+}
+.cc-page-hero.provider p {
+  color: #d2eee7;
+}
+.cc-page-hero.provider .cc-page-art {
+  color: #e5fff6;
+}
+
+/* Provider stage cards keep the blood-page structure, with calm teal accents. */
+.cc-stage-card.provider {
+  border-color: #dcebe5;
+  background: linear-gradient(180deg, #fbfefd, #fff);
+}
+.cc-stage-card.provider .cc-stage-num {
+  color: #d7ebe4;
+}
+.cc-stage-card.provider .cc-stage-icon {
+  background: #e9f6f1;
+  color: #188c79;
+}
+
+/* Request-type icon colors shared by the form, tracker, and Provider desk. */
+.cc-form-icon.provider,
+.cc-task-icon.supply {
+  background: #edf4fd;
+  color: #6e9bd0;
+}
+.cc-form-icon.provider.transport,
+.cc-task-icon.transport {
+  background: #fff4e8;
+  color: #e5a45c;
+}
+.cc-form-icon.provider.emergency,
+.cc-task-icon.emergency {
+  background: #fff0ed;
+  color: #ea8176;
+}
+
+/* Provider submit action uses CareConnect teal, not the blood-page red. */
+.cc-submit.provider {
+  background: #188c79;
+}
+.cc-submit.provider:hover {
+  background: #157a69;
+}
+
+/* Provider request type badge in the Provider feed. */
+.cp-request-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  border-radius: 20px;
+  padding: 4px 9px;
+  background: #edf4fd;
+  color: #4a78b5;
+  white-space: nowrap;
+}
+.cp-request-type-badge.emergency {
+  background: #fff0ed;
+  color: #c25b4c;
+}
+.cp-request-type-badge.transport {
+  background: #fff4e8;
+  color: #b97a2a;
+}
+
+/* Separation between the appointment workspace and the assistance desk. */
+.provider-request-desk-wrap{margin-top:24px}
+.provider-request-desk-wrap .section-heading{margin-bottom:4px}
