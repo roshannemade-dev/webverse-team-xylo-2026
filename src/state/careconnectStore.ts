@@ -6,6 +6,7 @@ import {
   STORAGE_KEYS,
   isDoctorAvailable,
   normalizeAppointmentStatus,
+  normalizeRequestStatus,
   nextReferenceId,
   type AppointmentItem,
   type DoctorAvailability,
@@ -264,6 +265,22 @@ export function patchRequest(id: string, patch: Partial<RequestItem>): void {
     );
   });
   commit({ requests }, ['requests']);
+}
+
+/** Remove a single assistance request (medicine pickup, emergency, etc.). */
+export function removeRequest(id: string): void {
+  const requests = snapshot.requests.filter((request) => request.id !== id);
+  if (requests.length !== snapshot.requests.length) commit({ requests }, ['requests']);
+}
+
+/** Remove every completed assistance request. Returns how many were removed. */
+export function clearCompletedRequests(): number {
+  const requests = snapshot.requests.filter(
+    (request) => normalizeRequestStatus(request.status) !== REQUEST_STATUS.COMPLETED,
+  );
+  const removed = snapshot.requests.length - requests.length;
+  if (removed > 0) commit({ requests }, ['requests']);
+  return removed;
 }
 
 export function patchAppointment(id: string, patch: Partial<AppointmentItem>): void {
