@@ -14,15 +14,20 @@ import {
   PackageCheck,
   RotateCcw,
   Users,
+  Ambulance,
+  Radio,
+  Building2,
 } from 'lucide-react';
 import StatusStepper from './StatusStepper';
 import {
+  acceptAmbulanceRequest,
   advanceBloodRequest,
   clearAllData,
   mapsDirectionsUrl,
   timeAgo,
   useAssistance,
   BLOOD_GROUPS,
+  CURRENT_VOLUNTEER,
   type BloodStage,
   type BloodRequest,
 } from './store';
@@ -81,6 +86,11 @@ export default function VolunteerDashboard() {
         return a.distanceKm - b.distanceKm;
       });
   }, [blood, groupFilter, distanceFilter, criticalOnly]);
+
+  const ambulanceRequests = useMemo(
+    () => blood.filter((r) => r.ambulanceRequest),
+    [blood],
+  );
 
   const filtersActive = groupFilter !== 'All' || distanceFilter !== 'any' || criticalOnly;
   const fulfilledCount = blood.filter((r) => r.status === 'Delivered / Fulfilled').length;
@@ -158,6 +168,85 @@ export default function VolunteerDashboard() {
               <button type="button" className="cc-clear-filters" onClick={() => { setGroupFilter('All'); setDistanceFilter('any'); setCriticalOnly(false); }}>
                 Clear filters
               </button>
+            )}
+          </div>
+
+          <div className="cc-ambulance-panel" aria-label="Emergency transport requests">
+            <div className="cc-ambulance-head">
+              <span className="cc-ambulance-icon"><Ambulance size={17} aria-hidden="true" /></span>
+              <div>
+                <b>Emergency transport dispatch</b>
+                <small>
+                  {CURRENT_VOLUNTEER.hasAmbulance
+                    ? `You have an ambulance (${CURRENT_VOLUNTEER.vehicle}). Accept a patient pickup — you will drive them to their hospital.`
+                    : 'Only volunteers with an ambulance can accept patient pickups. You can still fulfill blood requests below.'}
+                </small>
+              </div>
+            </div>
+            {ambulanceRequests.length === 0 ? (
+              <p className="cc-ambulance-empty">No ambulance pickups requested right now.</p>
+            ) : (
+              <div className="cc-ambulance-list">
+                {ambulanceRequests.map((req) => {
+                  const accepted = Boolean(req.acceptedBy);
+                  const isMine = req.acceptedBy === CURRENT_VOLUNTEER.name;
+                  return (
+                    <div key={req.id} className={`cc-ambulance-row${accepted ? ' accepted' : ''}`}>
+                      <div className="cc-ambulance-row-main">
+                        <span className={`cc-blood-dot${req.urgency === 'CRITICAL' ? ' critical' : ''}`}>{req.bloodGroup}</span>
+                        <div>
+                          <b>{req.patientName}</b>
+                          <small>
+                            <Building2 size={11} aria-hidden="true" /> {req.hospitalName || req.hospital} · {req.hospital}
+                          </small>
+                          <small>
+                            <MapPin size={11} aria-hidden="true" /> Patient location:{' '}
+                            {typeof req.liveLat === 'number' && typeof req.liveLng === 'number'
+                              ? `live (${req.liveLat.toFixed(4)}, ${req.liveLng.toFixed(4)})${req.liveUpdatedAt ? ` · ${timeAgo(req.liveUpdatedAt)}` : ''}`
+                              : req.liveSharing
+                                ? 'sharing — waiting for a reading'
+                                : 'not shared yet'}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="cc-ambulance-row-actions">
+                        {accepted ? (
+                          <>
+                            <span className="cc-ambulance-accepted">
+                              {isMine ? 'You accepted this pickup' : `Accepted by ${req.acceptedBy}`}
+                            </span>
+                            {typeof req.liveLat === 'number' && typeof req.liveLng === 'number' && (
+                              <a className="cc-map-inline" href={mapsDirectionsUrl(req.liveLat, req.liveLng)} target="_blank" rel="noreferrer">
+                                <ExternalLink size={10} aria-hidden="true" /> Navigate to patient
+                              </a>
+                            )}
+                            <a className="cc-map-inline" href={mapsDirectionsUrl(req.lat ?? 0, req.lng ?? 0)} target="_blank" rel="noreferrer">
+                              <ExternalLink size={10} aria-hidden="true" /> Drop-off
+                            </a>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="cc-fulfill"
+                            disabled={!CURRENT_VOLUNTEER.hasAmbulance}
+                            onClick={() => {
+                              const ok = acceptAmbulanceRequest(req.id, CURRENT_VOLUNTEER.name);
+                              setFlash(ok
+                                ? `Pickup accepted — take ${req.patientName} to ${req.hospitalName || req.hospital}.`
+                                : 'That pickup was already accepted.');
+                            }}
+                          >
+                            <Ambulance size={15} aria-hidden="true" /> Accept & take patient to hospital
+                          </button>
+                        )}
+                        {req.liveSharing && typeof req.liveLat === 'number' && typeof req.liveLng === 'number' && (
+                          <span className="cc-live-dot"><Radio size={10} aria-hidden="true" /> live</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
 

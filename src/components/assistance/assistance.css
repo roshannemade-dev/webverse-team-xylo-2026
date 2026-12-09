@@ -269,3 +269,38 @@
   .cc-stepper .cc-label { font-size: 7px; max-width: 60px; }
   .cc-req-top { flex-wrap: wrap; }
 }
+
+/* ---------- Emergency transport: hospital, live location, ambulance dispatch ---------- */
+.cc-field-hint { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #93a8a1; margin-top: 6px; }
+
+.cc-ambulance-toggle { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #e2eeea; background: #f8fcfb; border-radius: 9px; padding: 11px 12px; cursor: pointer; }
+.cc-ambulance-toggle:has(input:checked) { border-color: #f0bcae; background: #fff7f4; }
+.cc-ambulance-toggle input { margin-top: 3px; accent-color: #d9524a; width: 15px; height: 15px; flex: 0 0 auto; }
+.cc-ambulance-body b { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #37564f; }
+.cc-ambulance-body small { display: block; font-size: 10px; color: #8ba098; margin-top: 4px; line-height: 1.5; }
+
+.cc-live-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: #fff6f3; border: 1px solid #f6d5cc; }
+.cc-live-row.accepted { background: #f0faf6; border-color: #cfe9df; }
+.cc-live-status { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; color: #a85541; }
+.cc-live-row.accepted .cc-live-status { color: #2b7f68; }
+.cc-live-status b { font-weight: 700; }
+.cc-live-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #f2c2b7; background: #fff; color: #c04a30; border-radius: 6px; padding: 6px 9px; font-size: 10px; font-weight: 700; }
+.cc-live-hint { font-size: 9.5px; color: #93a8a1; }
+
+.cc-ambulance-panel { border: 1px solid #f4d9d1; background: linear-gradient(120deg, #fff9f7, #fff4f1); border-radius: 11px; padding: 13px 14px; margin: 14px 0 16px; }
+.cc-ambulance-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.cc-ambulance-icon { width: 33px; height: 33px; border-radius: 9px; background: #fde4dd; color: #d9524a; display: grid; place-items: center; flex: 0 0 auto; }
+.cc-ambulance-head b { font-size: 12px; color: #8f3a30; }
+.cc-ambulance-head small { display: block; font-size: 10px; color: #a8776c; margin-top: 4px; line-height: 1.5; }
+.cc-ambulance-empty { font-size: 10.5px; color: #b08b81; }
+.cc-ambulance-list { display: grid; gap: 8px; }
+.cc-ambulance-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #ffffffc9; border: 1px solid #f6ddd5; border-radius: 9px; padding: 10px 11px; }
+.cc-ambulance-row.accepted { border-color: #cfe9df; background: #f7fdfa; }
+.cc-ambulance-row-main { display: flex; gap: 9px; align-items: center; flex: 1; min-width: 200px; }
+.cc-ambulance-row-main b { font-size: 11.5px; color: #37564f; display: block; }
+.cc-ambulance-row-main small { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #8ba098; margin-top: 3px; }
+.cc-ambulance-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.cc-ambulance-accepted { font-size: 10px; font-weight: 700; color: #2b7f68; background: #e8f6f0; border-radius: 20px; padding: 5px 9px; }
+.cc-live-dot { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #d9524a; background: #fde4dd; border-radius: 20px; padding: 4px 7px; }
+.cc-ambulance-row-actions .cc-fulfill { padding: 7px 10px; font-size: 10px; }
+@media (max-width: 700px) { .cc-ambulance-row { flex-direction: column; align-items: stretch; } }

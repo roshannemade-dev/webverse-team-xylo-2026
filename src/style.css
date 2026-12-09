@@ -90,3 +90,5 @@
 .patient-blood-top{display:flex;align-items:center;gap:11px}
 .patient-blood-row .cc-stepper{margin-top:9px}
 @media(max-width:760px){.patient-blood-tracker{flex-wrap:wrap}.blood-tracker-side{width:100%;align-items:flex-start}.patient-blood-heading{flex-direction:column;gap:3px}}
+.blood-tracker-ambulance{display:block;font-size:10px;color:#c0452f !important;font-weight:600;margin-top:4px !important}
+.blood-ambulance-line{display:block;font-size:9.5px;color:#a85541 !important;font-weight:600;margin-top:3px !important}
