@@ -63,6 +63,13 @@ export type RequestItem = {
   /** Optional GPS coordinates captured with the assistance request. */
   lat?: number;
   lng?: number;
+  /** Optional prescription / receipt photo, stored as a data URL. */
+  attachmentName?: string;
+  attachmentType?: string;
+  attachmentData?: string;
+  /** Volunteer who accepted a pickup / emergency call-out. */
+  acceptedBy?: string;
+  acceptedAt?: string;
 };
 
 export type AppointmentItem = {
@@ -131,9 +138,19 @@ export function isHealthEmergencyRequest(request: RequestItem): boolean {
   return /health emergency|emergency|urgent/i.test(`${request.type} ${request.details}`);
 }
 
-/** Requests a volunteer can act on: blood donation or a health emergency call-out. */
+/** Medicine pickups are handled by community volunteers who collect and deliver. */
+export function isMedicinePickupRequest(request: RequestItem): boolean {
+  if (isBloodDonationRequest(request)) return false;
+  return /medicine|prescription|pharmacy|pickup|pill/i.test(`${request.type} ${request.details}`);
+}
+
+/** Requests a volunteer can act on: blood, medicine pickup, or a health emergency. */
 export function isVolunteerActionableRequest(request: RequestItem): boolean {
-  return isVolunteerRequest(request) || isHealthEmergencyRequest(request);
+  return (
+    isVolunteerRequest(request) ||
+    isMedicinePickupRequest(request) ||
+    isHealthEmergencyRequest(request)
+  );
 }
 
 export const VOLUNTEER_RESPONSE_STATUSES = ['Responding', 'Responded', 'Completed'] as const;

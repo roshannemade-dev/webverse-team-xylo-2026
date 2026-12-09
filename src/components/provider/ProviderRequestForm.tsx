@@ -10,6 +10,9 @@ import {
   MessageCircle,
   ShieldCheck,
   X,
+  Camera,
+  ImagePlus,
+  FileCheck2,
 } from 'lucide-react';
 import ProviderStatusStepper from './ProviderStatusStepper';
 import {
@@ -49,9 +52,14 @@ export default function ProviderRequestForm({
   const [successAt, setSuccessAt] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [previewQuery, setPreviewQuery] = useState('');
+  const [receiptName, setReceiptName] = useState('');
+  const [receiptType, setReceiptType] = useState('');
+  const [receiptData, setReceiptData] = useState('');
+  const [receiptError, setReceiptError] = useState('');
   const { coords, locating, error: locError, capture, reset: resetGps } =
     useGpsCapture();
 
+  const isPickup = /medicine|prescription|pickup|pill|pharmacy/i.test(requestType);
   const meta = providerTypeMeta(requestType);
   const Icon = meta.Icon;
 
@@ -98,6 +106,40 @@ export default function ProviderRequestForm({
     setPreviewQuery('');
   };
 
+  /** Read an optional prescription / receipt photo into a data URL (demo storage). */
+  const handleReceipt = (file: File | null) => {
+    setReceiptError('');
+    if (!file) {
+      setReceiptName('');
+      setReceiptType('');
+      setReceiptData('');
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      setReceiptError('Attach an image file (JPG or PNG).');
+      return;
+    }
+    if (file.size > 2.5 * 1024 * 1024) {
+      setReceiptError('Image is too large — keep it under 2.5 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setReceiptData(typeof reader.result === 'string' ? reader.result : '');
+      setReceiptName(file.name);
+      setReceiptType(file.type);
+    };
+    reader.onerror = () => setReceiptError('Could not read that image — try another file.');
+    reader.readAsDataURL(file);
+  };
+
+  const clearReceipt = () => {
+    setReceiptName('');
+    setReceiptType('');
+    setReceiptData('');
+    setReceiptError('');
+  };
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -127,6 +169,9 @@ export default function ProviderRequestForm({
       message: message.trim(),
       lat: coords?.lat,
       lng: coords?.lng,
+      attachmentName: receiptData ? receiptName : undefined,
+      attachmentType: receiptData ? receiptType : undefined,
+      attachmentData: receiptData || undefined,
     });
 
     setMedicine('');
@@ -135,6 +180,7 @@ export default function ProviderRequestForm({
     setMessage('');
     setError('');
     setSuccessAt(Date.now());
+    clearReceipt();
     resetGps();
     setPreviewQuery('');
   };
@@ -328,6 +374,43 @@ export default function ProviderRequestForm({
               maxLength={240}
             />
           </div>
+
+          {isPickup && (
+            <div className="cc-field full">
+              <span className="cc-field-label">
+                Prescription / receipt photo <span className="cc-optional">(optional)</span>
+              </span>
+              <p className="cc-field-hint">
+                <Camera size={11} aria-hidden="true" /> Attach a photo of the doctor's prescription or receipt so the
+                volunteer can collect the right medicines.
+              </p>
+              {receiptData ? (
+                <div className="cc-receipt-preview">
+                  <img src={receiptData} alt={receiptName || 'Attached prescription or receipt'} />
+                  <div className="cc-receipt-meta">
+                    <b><FileCheck2 size={12} aria-hidden="true" /> {receiptName || 'Attached image'}</b>
+                    <small>Attached to this pickup request</small>
+                    <button type="button" className="cc-receipt-remove" onClick={clearReceipt}>
+                      <X size={12} aria-hidden="true" /> Remove photo
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <label className="cc-upload" htmlFor="cp-receipt">
+                  <ImagePlus size={18} aria-hidden="true" />
+                  <span><b>Upload prescription or receipt</b><small>JPG or PNG · up to 2.5 MB</small></span>
+                  <input
+                    id="cp-receipt"
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(event) => handleReceipt(event.target.files?.[0] ?? null)}
+                  />
+                </label>
+              )}
+              {receiptError && <p className="cc-map-error" role="alert">{receiptError}</p>}
+            </div>
+          )}
         </div>
 
         {error && (

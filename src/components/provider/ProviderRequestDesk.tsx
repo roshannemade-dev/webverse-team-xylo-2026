@@ -10,7 +10,7 @@ import {
   MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
-import { formatWhen, type RequestItem } from '../../types/careconnect';
+import { formatWhen, isMedicinePickupRequest, type RequestItem } from '../../types/careconnect';
 import { replaceRequests, useCareConnectState } from '../../state/careconnectStore';
 import { mapsDirectionsUrl } from '../assistance/store';
 import ProviderStatusStepper from './ProviderStatusStepper';
@@ -46,7 +46,9 @@ export default function ProviderRequestDesk({
       requests.filter(
         (request) =>
           request.destination === 'Provider' &&
-          isProviderRequestType(request.type),
+          isProviderRequestType(request.type) &&
+          // Medicine pickups are collected by volunteers, not the provider desk.
+          !isMedicinePickupRequest(request),
       ),
     [requests],
   );

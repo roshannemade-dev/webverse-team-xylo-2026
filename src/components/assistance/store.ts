@@ -315,6 +315,40 @@ export function revertHelpTask(id: string) {
   emit();
 }
 
+/** Remove a single blood / transport request. */
+export function removeBloodRequest(id: string): void {
+  writeJSON(BLOOD_KEY, getBloodRequests().filter((r) => r.id !== id));
+  emit();
+}
+
+/** Remove every finished (Delivered / Fulfilled) request. Returns how many were removed. */
+export function clearCompletedBloodRequests(): number {
+  const all = getBloodRequests();
+  const remaining = all.filter((r) => r.status !== 'Delivered / Fulfilled');
+  if (remaining.length !== all.length) {
+    writeJSON(BLOOD_KEY, remaining);
+    emit();
+  }
+  return all.length - remaining.length;
+}
+
+/** Remove a single help-board task. */
+export function removeHelpTask(id: string): void {
+  writeJSON(HELP_KEY, getHelpTasks().filter((t) => t.id !== id));
+  emit();
+}
+
+/** Remove every completed help-board task. Returns how many were removed. */
+export function clearCompletedHelpTasks(): number {
+  const all = getHelpTasks();
+  const remaining = all.filter((t) => t.status !== 'Completed');
+  if (remaining.length !== all.length) {
+    writeJSON(HELP_KEY, remaining);
+    emit();
+  }
+  return all.length - remaining.length;
+}
+
 /** Remove EVERYTHING in this browser (blood requests + help tasks). */
 export function clearAllData() {
   try {
