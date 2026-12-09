@@ -117,26 +117,3 @@ body{background:#080f1c;color:#f0f2fb} main{max-width:1150px}.topbar{background:
 .appointment-decision-box.rejected{background:#302126!important;border-color:#69413e!important;color:#f0c4ba!important}
 .appointment-decision-box.rejected>b{color:#ffaaa0!important}
 .appointment-decision-grid{color:#d5dce8}.appointment-decision-grid small{color:#9ca8bb}
-
-/* Consistent button system: amber primary, violet outline secondary, coral destructive */
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#b69af7}
-.provider-card-actions button,.provider-button,.provider-availability-toggle,.provider-quick-times button.selected,.provider-status-filters button.selected,.provider-tabs button.selected{background:#f4b629!important;border-color:#f4b629!important;color:#251806!important;box-shadow:none}
-.provider-card-actions button:hover,.provider-button:hover,.provider-availability-toggle:hover,.provider-quick-times button.selected:hover{background:#ffd05a!important;border-color:#ffd05a!important;color:#251806!important}
-.provider-card-actions button.ghost,.provider-card-actions button.reschedule,.provider-button.ghost,.provider-availability-toggle.mark-available,.provider-stepper button,.provider-quick-times button,.provider-status-filters button:not(.selected){background:#172439!important;border-color:#51436f!important;color:#c4adfb!important}
-.provider-card-actions button.ghost:hover,.provider-card-actions button.reschedule:hover,.provider-button.ghost:hover,.provider-availability-toggle.mark-available:hover,.provider-stepper button:hover,.provider-quick-times button:hover,.provider-status-filters button:not(.selected):hover{background:#27253c!important;border-color:#9278d2!important;color:#e0d4ff!important}
-.provider-card-actions button.danger,.provider-card-actions button.solid-danger,.provider-reason-chips button.selected{background:#a84948!important;border-color:#a84948!important;color:#fff!important}
-.provider-card-actions button.danger:hover,.provider-card-actions button.solid-danger:hover,.provider-reason-chips button.selected:hover{background:#c45a58!important}
-.provider-reason-chips button,.provider-reason-chips>button{background:#172439!important;border-color:#644551!important;color:#e3b5ad!important}
-.provider-reason-chips button:hover,.provider-reason-chips>button:hover{background:#302126!important;border-color:#9b5a60!important}
-.provider-stepper button{border-radius:8px}
-.cc-submit,.cc-fulfill,.cc-accept,.cc-advance,.cc-complete,.cc-post-submit,.disruption-cta,.disrupted-reschedule-btn,.confirm,.doctor-buttons button,.ai-button{background:#f4b629!important;border-color:#f4b629!important;color:#251806!important}
-.cc-submit:hover,.cc-fulfill:hover,.cc-accept:hover,.cc-advance:hover,.cc-complete:hover,.cc-post-submit:hover,.disruption-cta:hover,.disrupted-reschedule-btn:hover,.confirm:hover,.doctor-buttons button:hover:not(:disabled),.ai-button:hover{background:#ffd05a!important;border-color:#ffd05a!important;color:#251806!important}
-.cc-fulfill.approve,.cc-fulfill.deliver{background:#f4b629!important;color:#251806!important}
-.cc-fulfill:disabled,.doctor-buttons button:disabled{background:#29364b!important;border-color:#39465b!important;color:#8e9aaf!important}
-.cc-post-toggle,.cc-map-btn,.cc-map-btn.ghost,.cc-live-btn,.cc-clear-old,.cc-reset,.blood-tracker-link,.outline-button,.text-link,.cc-clear-filters{background:#172439;border:1px solid #51436f;color:#c4adfb}
-.cc-post-toggle:hover,.cc-map-btn:hover,.cc-map-btn.ghost:hover,.cc-live-btn:hover,.cc-clear-old:hover,.cc-reset:hover,.blood-tracker-link:hover,.outline-button:hover{background:#27253c;border-color:#9278d2;color:#e0d4ff}
-.cc-map-btn,.cc-map-btn.ghost{border-color:#51436f;color:#c4adfb}
-.cc-post-toggle.open{background:#352b53;border-color:#9278d2;color:#e0d4ff}
-.cc-map-clear{color:#ffaaa0}.cc-clear-old:hover{color:#e0d4ff}
-.cc-units button{background:#302747;color:#c4adfb}.cc-units button:hover{background:#49366c}
-@media(max-width:760px){.provider-card-actions button{justify-content:center}}
