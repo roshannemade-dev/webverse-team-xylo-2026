@@ -1,39 +1,15 @@
-# Master AI Agent & Developer Directives — CareConnect
+# CareConnect — Master Instructions
 
-## 1. Governance & Git Protocol
-- **Repository:** `roshannemade-dev/webverse-team-xylo-2026`
-- **Target Branch for PRs:** `main`
-- **Isolated Agent Branches:** All work MUST be committed to isolated branches starting with `agent/` (e.g., `agent/ui-shell-state`, `agent/appointments-booking`, `agent/emergency-blood-requests`).
-- **Main Branch Protection:** Do NOT attempt direct pushes to `main`. Only the repository owner `roshannemade-dev` can review PRs and merge code into `main`.
+CareConnect is a healthcare and community welfare demo with three distinct workspaces: Patient, Volunteer, and Provider. Use a clearly visible role switcher; no authentication is implemented in the current UI.
 
----
+## Routing rules
+- Patient blood donation requests go **only to the Volunteer dashboard**.
+- Patient medicine pickup, emergency transport, and health emergency requests go **only to the Provider dashboard**.
+- Patient appointment requests go to the Provider dashboard.
+- Volunteer and Provider actions update the status visible to the patient. These rules describe a demo workflow, not real dispatch.
 
-## 2. Coding Standards & Component Rules
-- **TypeScript First:** Strict type definitions for all data structures (see `01_system_architecture.md`).
-- **Tailwind CSS Styling:** Stick strictly to the CareConnect palette:
-  - Primary Teal: `#0D9488` (`bg-teal-600`, `text-teal-600`)
-  - Emergency Coral: `#EF4444` (`bg-red-500`, `text-red-500`)
-  - Community Blue: `#2563EB` (`bg-blue-600`, `text-blue-600`)
-  - Background Slate: `#F8FAFC` (`bg-slate-50`)
-- **No Complex Auth Server:** Rely on the `RoleSelector` dropdown in the top navbar (`Role: Patient` | `Role: Provider`) to switch global state instantly.
+## UI and safety
+Use the CareConnect teal, coral, and blue palette, responsive layouts, accessible labels and keyboard interactions. Never imply a demo request contacts real responders. For urgent situations, advise calling local emergency services. Symptom checking, video calls, medical records, and other future features must not be represented as working clinical services.
 
----
-
-## 3. Pull Request Submission Template
-When submitting a PR to `roshannemade-dev`, include:
-```markdown
-### Summary of Changes
-- Implemented [Feature Name / Component]
-
-### Key Files Created / Modified
-- `src/components/...`
-- `src/context/...`
-
-### Verification
-- [x] Verified build passes with zero TypeScript errors
-- [x] Tested state sync between Patient View and Provider View
-- [x] Confirmed responsive 3-column layout rendering
-
-### Reviewer
-@roshannemade-dev
-```
+## Implementation
+The current implementation is a React, TypeScript, and Vite front end with Lucide icons and CSS. Demo data is kept in browser localStorage; it is not a backend, shared between devices, secure medical storage, or a production notification system. See the architecture and component specifications for details.

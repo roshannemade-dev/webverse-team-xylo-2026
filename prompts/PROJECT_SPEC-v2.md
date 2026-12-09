@@ -1,42 +1,18 @@
-# CareConnect — Project Specification & Repository Overview (v2)
+# CareConnect — Project Specification
 
-## 1. Hackathon Context & Core Idea
+CareConnect is a healthcare and community welfare platform concept for the WebVerse 2026 hackathon, Team Xylo. The current deliverable is a front-end demonstration of three role-specific experiences.
 
-- **Event:** WebVerse 2026 Hackathon
-- **Track:** Track 03 — Healthcare & Human Welfare
-- **Project Name:** CareConnect
-- **Team Name:** Team Xylo (`roshannemade-dev`, Pervez, Rehan)
-- **Repository:** `roshannemade-dev/webverse-team-xylo-2026`
+## Roles and routing
+- **Patient:** discover doctors, request appointments, request blood donation or medical assistance, and view request status.
+- **Volunteer:** receive and manage **blood donation requests only**.
+- **Provider:** receive and manage medicine pickup, emergency transport, health emergency, and appointment requests. Blood requests are not routed here.
 
-### Core Concept
-CareConnect is a unified healthcare and emergency coordination platform designed to bridge the gap between **Patients** and **Healthcare Providers** (clinics, hospitals, blood banks). 
+A visible role switcher makes it possible to demonstrate the entire workflow in one browser. Requests and statuses are stored locally in that browser, not sent to real people or services. The demo is not a substitute for emergency services or medical advice.
 
-Rather than requiring heavy login barriers or separate applications, CareConnect features an instant **Header Role Switcher (`Patient` ↔ `Provider`)**. Patient actions—such as requesting doctor slots or submitting emergency blood requests—instantly flow into Provider management feeds for real-time review, confirmation, and status updates.
+## Repository specification map
+- `00_master_instructions.md` — shared product and safety directives.
+- `01_system_architecture.md` — implementation and routing data flow.
+- `02_component_specs.md` — dashboard and component requirements.
+- `03_task_roadmap.md` — current demo scope and future work.
 
----
-
-## 2. Directory & Specification Files Overview
-
-Below is the detailed breakdown of all specification files in the repository:
-
-* **`PROJECT_SPEC.md`**: High-level project identity, core healthcare vision, specification directory map, and mandatory Git/PR governance policies.
-* **`/prompts/00_master_instructions.md`**: Universal execution guidelines for human collaborators and automated AI agents working across isolated branches.
-* **`/prompts/01_system_architecture.md`**: Fullstack architecture, Next.js state management blueprint, TypeScript interfaces, and client-side role state synchronization.
-* **`/prompts/02_component_specs.md`**: Visual design specifications, 3-column dashboard grid layout (Teal, Coral, Royal Blue), top role navigation bar, and component hierarchy matching the CareConnect design mockup.
-* **`/prompts/03_task_roadmap.md`**: Phase-by-phase development roadmap, team task split for `roshannemade-dev` (lead), Pervez, and Rehan, and judging demo readiness checklist.
-
----
-
-## 3. Strict Git, Pull Request & Push Directives
-
-### ⚠️ Mandatory Pull Request (PR) Requirements
-Every Pull Request targeting the protected `main` branch **MUST contain a full, exhaustive explanation of the commit in detail**, including:
-1. **Summary & Rationale:** Clear explanation of what was built or changed and why.
-2. **File Changes:** Complete list of modified, added, or deleted files.
-3. **Behavior & State Impact:** How the change affects UI components, role state, or data loops.
-4. **Verification:** Testing steps performed to ensure no regression or breaking changes.
-
-### 🚫 Strict Push Authorization Freeze
-* **DO NOT PUSH OR MERGE ANYTHING TO `main` UNTIL EXPLICITLY ASKED.**
-* All code development must occur exclusively on isolated feature branches prefixed with `agent/` (e.g., `agent/ui-shell-state`, `agent/appointments-booking`, `agent/emergency-blood-requests`).
-* No branch pushes to remote `main` or PR merges are permitted without direct, explicit command from `roshannemade-dev`.
+Production readiness requires authenticated roles, secure backend storage, real integrations, clinical review, and appropriate security and privacy controls.
