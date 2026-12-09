@@ -5,7 +5,7 @@
 // Patient and Provider always see the same request stage.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { Activity, Pill, Truck, type LucideIcon } from 'lucide-react';
+import { Activity, Pill, type LucideIcon } from 'lucide-react';
 import type { RequestItem } from '../../types/careconnect';
 
 export const PROVIDER_STAGES = [
@@ -36,13 +36,11 @@ export type ProviderSubmission = {
 
 export const PROVIDER_REQUEST_TYPES = [
   'Prescription medicine pickup',
-  'Emergency transport',
   'Health emergency',
 ] as const;
 
 export const PROVIDER_SLUGS: Record<string, string> = {
   'Prescription medicine pickup': 'medicine-pickup',
-  'Emergency transport': 'emergency-transport',
   'Health emergency': 'health-emergency',
 };
 
@@ -87,9 +85,6 @@ export function providerTypeMeta(type: string): {
 } {
   if (type === 'Prescription medicine pickup') {
     return { Icon: Pill, className: 'supply' };
-  }
-  if (type === 'Emergency transport') {
-    return { Icon: Truck, className: 'transport' };
   }
   return { Icon: Activity, className: 'emergency' };
 }

@@ -85,7 +85,7 @@ export default function ProviderRequestPage({
             <em>right when you need it.</em>
           </h1>
           <p>
-            Medicine pickup, emergency transport, and health emergency requests
+            Medicine pickup and health emergency requests
             are handled here. Submit the form and follow the same four stages
             the Provider sees on their request desk.
           </p>

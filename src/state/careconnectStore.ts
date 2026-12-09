@@ -432,18 +432,6 @@ export function seedProviderDemo(): { requestsAdded: number; appointmentsAdded: 
       priority: 'Standard',
     },
     {
-      id: 'demo-emergency-transport',
-      type: 'Emergency transport',
-      destination: 'Provider',
-      details: 'Accessible vehicle',
-      location: 'Koregaon Park, Pune',
-      message: 'Demo request: transport needed for a scheduled clinic visit.',
-      status: REQUEST_STATUS.NEW,
-      createdAt: new Date(now - 42 * 60 * 1000).toISOString(),
-      patientName: 'Alex Morgan (demo)',
-      priority: 'Urgent',
-    },
-    {
       id: 'demo-health-emergency',
       type: 'Health emergency',
       destination: 'Provider',

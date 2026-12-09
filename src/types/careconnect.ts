@@ -35,7 +35,6 @@ export const APPOINTMENT_STATUS = {
 
 export const PROVIDER_REQUEST_TYPES = [
   'Prescription medicine pickup',
-  'Emergency transport',
   'Health emergency',
 ] as const;
 
@@ -268,14 +267,12 @@ export function formatShortDate(value: string): string {
 
 export function shortRequestType(type: string): string {
   if (/medicine|prescription|pill/i.test(type)) return 'Medicine pickup';
-  if (/transport|ambulance/i.test(type)) return 'Emergency transport';
   if (/health emergency|urgent/i.test(type)) return 'Health emergency';
   return type;
 }
 
-export function requestIconKind(type: string): 'medicine' | 'transport' | 'emergency' | 'general' {
+export function requestIconKind(type: string): 'medicine' | 'emergency' | 'general' {
   if (/medicine|prescription|pill/i.test(type)) return 'medicine';
-  if (/transport|ambulance/i.test(type)) return 'transport';
   if (/emergency|urgent/i.test(type)) return 'emergency';
   return 'general';
 }

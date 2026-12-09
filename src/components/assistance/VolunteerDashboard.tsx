@@ -252,7 +252,7 @@ export default function VolunteerDashboard() {
           <div className="side-card guidance">
             <span className="side-icon"><Activity size={18} aria-hidden="true" /></span>
             <h3>Good to know</h3>
-            <p>Blood requests route <b>only</b> to volunteers. Medicine, transport and emergencies go to providers — never here. Practical community help lives on the <b>patient dashboard’s Help Board</b>. Matching uses the blood group and distance filters above.</p>
+            <p>Blood requests route <b>only</b> to volunteers. Medicine pickups and health emergencies go to providers — never here. Practical community help lives on the <b>patient dashboard’s Help Board</b>. Matching uses the blood group and distance filters above.</p>
             <button type="button" className="cc-reset" onClick={() => { if (window.confirm('Remove ALL blood requests and help tasks from this browser? This cannot be undone.')) { clearAllData(); setFlash('All data cleared. Lists are now empty.'); } }}>
               <RotateCcw size={13} aria-hidden="true" /> Clear all data
             </button>

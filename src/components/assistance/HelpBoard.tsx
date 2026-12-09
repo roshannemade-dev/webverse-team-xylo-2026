@@ -141,7 +141,7 @@ export default function HelpBoard() {
         <div>
           <div className="section-kicker">COMMUNITY HELP BOARD</div>
           <h2>Need practical help?</h2>
-          <p>Post a request — patient transport, supply runs, errands, escorts — and track it from Open to Completed.</p>
+          <p>Post a request — supply runs, errands, escorts — and track it from Open to Completed.</p>
         </div>
         <span className="count-badge">{openTasks} open · {help.length} total</span>
       </div>
