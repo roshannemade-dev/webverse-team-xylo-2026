@@ -1,0 +1,230 @@
+import { FormEvent, useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  Droplets,
+  Flame,
+  MapPin,
+  Minus,
+  Phone,
+  Plus,
+  MessageCircle,
+  History,
+} from 'lucide-react';
+import StatusStepper from './StatusStepper';
+import {
+  addBloodRequest,
+  useAssistance,
+  BLOOD_GROUPS,
+  timeAgo,
+  type BloodUrgency,
+} from './store';
+import './assistance.css';
+
+/**
+ * BloodRequestForm — Patient view (Emergency Blood Requests module).
+ * Patients log an urgent blood request (status starts as 'Submitted') and
+ * track their active requests on the shared 4-stage stepper, in real time.
+ * Demo only: no real donor is alerted.
+ */
+export default function BloodRequestForm() {
+  const { blood } = useAssistance();
+  const [bloodGroup, setBloodGroup] = useState('');
+  const [units, setUnits] = useState(1);
+  const [hospital, setHospital] = useState('');
+  const [urgency, setUrgency] = useState<BloodUrgency>('Normal');
+  const [message, setMessage] = useState('');
+  const [successAt, setSuccessAt] = useState<number | null>(null);
+  const [error, setError] = useState('');
+
+  const mine = useMemo(
+    () => blood.filter((r) => r.mine).sort((a, b) => b.createdAt - a.createdAt),
+    [blood]
+  );
+
+  useEffect(() => {
+    if (!successAt) return;
+    const t = window.setTimeout(() => setSuccessAt(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [successAt]);
+
+  const clampUnits = (value: number) => Math.min(10, Math.max(1, Math.round(value) || 1));
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!bloodGroup) {
+      setError('Please choose a blood group — donors filter by it.');
+      return;
+    }
+    if (hospital.trim().length < 3) {
+      setError('Please enter the hospital / location so volunteers can find you.');
+      return;
+    }
+    addBloodRequest({ bloodGroup, units, hospital, urgency, message });
+    setBloodGroup('');
+    setUnits(1);
+    setHospital('');
+    setUrgency('Normal');
+    setMessage('');
+    setError('');
+    setSuccessAt(Date.now());
+  };
+
+  return (
+    <div className="cc-patient-grid">
+      {/* ---------- Emergency request form ---------- */}
+      <form className="cc-card cc-form-card" onSubmit={submit} aria-label="Emergency blood request form">
+        <div className="cc-form-head">
+          <span className="cc-form-icon"><Droplets size={22} /></span>
+          <div>
+            <div className="cc-card-kicker">EMERGENCY · BLOOD REQUEST</div>
+            <h3>Request emergency blood</h3>
+          </div>
+        </div>
+        <p className="cc-form-sub">
+          Logged instantly as <b>Submitted</b> and routed to volunteers on the Peer Donor Feed.
+          No hospital mediation — a community donor can respond directly.
+        </p>
+
+        <div className="cc-form-grid">
+          <div className="cc-field">
+            <label htmlFor="cc-blood-group">Blood group</label>
+            <select
+              id="cc-blood-group"
+              value={bloodGroup}
+              onChange={(e) => { setBloodGroup(e.target.value); setError(''); }}
+              required
+            >
+              <option value="" disabled>Select group…</option>
+              {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+            </select>
+          </div>
+
+          <div className="cc-field">
+            <span className="cc-field-label" id="cc-units-label">Units required</span>
+            <div className="cc-units" role="group" aria-labelledby="cc-units-label">
+              <button type="button" aria-label="Decrease units" onClick={() => setUnits((u) => clampUnits(u - 1))}><Minus size={15} /></button>
+              <input
+                type="number"
+                min={1}
+                max={10}
+                value={units}
+                aria-label="Units required"
+                onChange={(e) => setUnits(clampUnits(Number(e.target.value)))}
+              />
+              <button type="button" aria-label="Increase units" onClick={() => setUnits((u) => clampUnits(u + 1))}><Plus size={15} /></button>
+            </div>
+          </div>
+
+          <div className="cc-field full">
+            <span className="cc-field-label" id="cc-urgency-label">Urgency level</span>
+            <div className="cc-urgency-group" role="radiogroup" aria-labelledby="cc-urgency-label">
+              <span className="cc-seg">
+                <input type="radio" id="cc-urg-normal" name="urgency" checked={urgency === 'Normal'} onChange={() => setUrgency('Normal')} />
+                <label htmlFor="cc-urg-normal" className="normal">Normal<small>Within 24–48 hrs</small></label>
+              </span>
+              <span className="cc-seg">
+                <input type="radio" id="cc-urg-critical" name="urgency" checked={urgency === 'CRITICAL'} onChange={() => setUrgency('CRITICAL')} />
+                <label htmlFor="cc-urg-critical" className="critical"><Flame size={12} aria-hidden="true" />Critical<small>Needed immediately</small></label>
+              </span>
+            </div>
+          </div>
+
+          <div className="cc-field full">
+            <label htmlFor="cc-hospital">Hospital / location</label>
+            <input
+              id="cc-hospital"
+              type="text"
+              value={hospital}
+              onChange={(e) => { setHospital(e.target.value); setError(''); }}
+              placeholder="e.g. Ruby Hall Clinic, Shivaji Nagar"
+              required
+            />
+          </div>
+
+          <div className="cc-field full">
+            <label htmlFor="cc-message">Anything donors should know <span style={{ textTransform: 'none', color: '#a4b6af', fontWeight: 600 }}>(optional)</span></label>
+            <textarea
+              id="cc-message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="e.g. Surgery scheduled tonight, need A+ on standby…"
+              maxLength={220}
+            />
+          </div>
+        </div>
+
+        {error && <p className="cc-success" role="alert" style={{ background: '#fdeae7', borderColor: '#f5c6bc', color: '#cf4b38' }}>{error}</p>}
+
+        <button type="submit" className="cc-submit">
+          <Droplets size={17} aria-hidden="true" /> Submit Emergency Request
+        </button>
+
+        <div className="cc-disclaimer" style={{ marginTop: 12 }}>
+          <Phone size={15} aria-hidden="true" />
+          <span>
+            No real donors or services are alerted by this form. If a life is in immediate danger, call <a href="tel:112">112</a> right now.
+          </span>
+        </div>
+
+        {successAt && (
+          <div className="cc-success" role="status" aria-live="polite">
+            <Check size={16} aria-hidden="true" style={{ flex: '0 0 auto', marginTop: 1 }} />
+            <span>Request logged as <b>Submitted</b>. Volunteers nearby can now see it on the Peer Donor Feed — watch the stepper below.</span>
+          </div>
+        )}
+      </form>
+
+      {/* ---------- Patient's active requests with live stepper ---------- */}
+      <div className="cc-card cc-list-card" aria-label="My blood requests">
+        <div className="cc-list-head">
+          <div>
+            <div className="cc-card-kicker teal"><History size={10} style={{ verticalAlign: '-1px' }} /> TRACK PROGRESS</div>
+            <h3>My blood requests</h3>
+            <p>Status updates live when a volunteer acts.</p>
+          </div>
+          <span className="cc-count-chip">{mine.length} active</span>
+        </div>
+
+        {mine.length === 0 ? (
+          <div className="cc-empty">
+            <div className="cc-empty-icon"><Droplets size={24} /></div>
+            <b>No blood requests yet</b>
+            <p>Submit your first emergency request and track it here from Submitted to Delivered / Fulfilled.</p>
+          </div>
+        ) : (
+          <div className="cc-req-list">
+            {mine.map((r) => {
+              const final = r.status === 'Delivered / Fulfilled';
+              return (
+                <article className="cc-req" key={r.id} aria-label={`Blood request ${r.bloodGroup}, status ${r.status}`}>
+                  <div className="cc-req-top">
+                    <span className={`cc-blood-dot${r.urgency === 'CRITICAL' ? ' critical' : ''}`}>{r.bloodGroup}</span>
+                    <div className="cc-req-info">
+                      <b>{r.units} unit{r.units === 1 ? '' : 's'} of {r.bloodGroup}</b>
+                      <small>
+                        <span><MapPin size={11} aria-hidden="true" />{r.hospital}</span>
+                        <span>{timeAgo(r.createdAt)}</span>
+                      </small>
+                    </div>
+                    <span className={`cc-urgency ${r.urgency === 'CRITICAL' ? 'critical' : 'normal'}`}>
+                      {r.urgency === 'CRITICAL' && <Flame size={11} aria-hidden="true" />}
+                      {r.urgency}
+                    </span>
+                  </div>
+
+                  {r.message && <p className="cc-req-msg"><MessageCircle size={11} aria-hidden="true" style={{ verticalAlign: '-1px', marginRight: 5 }} />{r.message}</p>}
+
+                  <div className="cc-req-status-line">
+                    <small>4-stage progress</small>
+                    <span className={`cc-stage-pill${final ? ' final' : ''}`}>{r.status}</span>
+                  </div>
+                  <StatusStepper status={r.status} />
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
