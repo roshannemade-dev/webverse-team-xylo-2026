@@ -8,6 +8,7 @@ import WakandaHeader from './components/WakandaHeader';
 import { addAppointment, addRequest, createDemoId, rescheduleAppointment, useCareConnectState } from './state/careconnectStore';
 import { APPOINTMENT_STATUS, DOCTOR_DIRECTORY, appointmentDay, appointmentPlace, isDoctorAvailable, isMedicinePickupRequest, isVolunteerRequest, normalizeAppointmentStatus, statusLabel, statusTone, type AppointmentItem, type DoctorProfile, type Role } from './types/careconnect';
 import './style.css';
+import './theme-reference.css';
 import BloodRequestPage from './components/assistance/BloodRequestPage';
 import HelpBoard from './components/assistance/HelpBoard';
 import VolunteerDashboard from './components/assistance/VolunteerDashboard';
