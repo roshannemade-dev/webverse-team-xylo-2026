@@ -211,6 +211,30 @@
 .cc-stage-card b { display: block; font-size: 11.5px; color: #163d3c; letter-spacing: -.2px; }
 .cc-stage-card p { font-size: 10px; color: #82998f; line-height: 1.6; margin: 6px 0 0; }
 
+/* ---------- Google Maps location picker ---------- */
+.cc-map-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+.cc-map-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cfe3dc; background: #eef7f3; color: #157f6e; border-radius: 7px; font-size: 10px; font-weight: 800; letter-spacing: .2px; padding: 8px 11px; text-decoration: none; cursor: pointer; transition: background .15s; }
+.cc-map-btn:hover { background: #e0efe9; }
+.cc-map-btn.ghost { background: #fff; color: #276e79; border-color: #dfebe6; }
+.cc-map-btn.ghost:hover { background: #f4f9f7; }
+.cc-map-btn:disabled { opacity: .6; cursor: progress; }
+.cc-map-clear { border: 0; background: transparent; color: #c05b47; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; padding: 8px 4px; cursor: pointer; }
+.cc-map-clear:hover { text-decoration: underline; }
+.cc-map-error { color: #cf4b38; font-size: 10px; font-weight: 700; margin: 8px 0 0; }
+.cc-map-preview { margin: 10px 0 0; border: 1px solid #e2ede8; border-radius: 10px; overflow: hidden; background: #fff; }
+.cc-map-preview iframe { display: block; border: 0; width: 100%; }
+.cc-map-preview figcaption { font-size: 9.5px; color: #6d857d; padding: 8px 10px; border-top: 1px solid #edf3f0; line-height: 1.55; }
+.cc-map-preview a, .cc-map-inline { color: #188c79; font-weight: 800; text-decoration: none; }
+.cc-map-preview a:hover, .cc-map-inline:hover { text-decoration: underline; }
+.cc-map-inline { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---------- Patient help board (moved into patient view) ---------- */
+.cc-helpboard { margin-top: 8px; }
+.cc-help-empty { text-align: center; padding: 40px 20px; color: #96aaa3; border: 1px dashed #dfeae6; border-radius: 11px; background: #fbfdfc; }
+.cc-help-empty svg { display: block; margin: 0 auto 12px; color: #8ec4b2; }
+.cc-help-empty b { display: block; color: #46665d; font-size: 12px; }
+.cc-help-empty p { font-size: 10.5px; margin: 7px auto 0; max-width: 320px; line-height: 1.6; }
+
 /* ---------- Post a help request form ---------- */
 .cc-post-row { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; flex-wrap: wrap; }
 .cc-post-toggle { display: inline-flex; align-items: center; gap: 7px; border: 1.5px dashed #cfe3dc; background: #f5fbf8; color: #157f6e; border-radius: 9px; font-size: 11px; font-weight: 800; letter-spacing: .3px; padding: 9px 14px; transition: all .15s; }

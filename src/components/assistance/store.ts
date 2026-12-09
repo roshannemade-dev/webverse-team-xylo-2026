@@ -31,6 +31,9 @@ export type BloodRequest = {
   message: string;
   status: BloodStage;
   createdAt: number;
+  /** Optional Google Maps coordinates captured in the form. */
+  lat?: number;
+  lng?: number;
 };
 
 /* ---------- Community help task types ---------- */
@@ -55,6 +58,9 @@ export type HelpTask = {
   timeframe: string;
   status: HelpTaskStatus;
   acceptedBy?: string;
+  /** Optional Google Maps coordinates captured in the post form. */
+  lat?: number;
+  lng?: number;
 };
 
 /* ---------- Storage keys & event bus ---------- */
@@ -133,6 +139,8 @@ export function addBloodRequest(input: {
   hospital: string;
   urgency: BloodUrgency;
   message: string;
+  lat?: number;
+  lng?: number;
 }): BloodRequest {
   const request: BloodRequest = {
     id: crypto.randomUUID(),
@@ -146,6 +154,9 @@ export function addBloodRequest(input: {
     message: input.message.trim(),
     status: 'Submitted',
     createdAt: Date.now(),
+    ...(typeof input.lat === 'number' && typeof input.lng === 'number'
+      ? { lat: input.lat, lng: input.lng }
+      : {}),
   };
   writeJSON(BLOOD_KEY, [request, ...getBloodRequests()]);
   emit();
@@ -182,6 +193,8 @@ export function addHelpTask(input: {
   area: string;
   distanceKm: number;
   timeframe: string;
+  lat?: number;
+  lng?: number;
 }): HelpTask {
   const task: HelpTask = {
     id: crypto.randomUUID(),
@@ -193,6 +206,9 @@ export function addHelpTask(input: {
     postedBy: 'You',
     timeframe: input.timeframe.trim(),
     status: 'Open',
+    ...(typeof input.lat === 'number' && typeof input.lng === 'number'
+      ? { lat: input.lat, lng: input.lng }
+      : {}),
   };
   writeJSON(HELP_KEY, [task, ...getHelpTasks()]);
   emit();
@@ -259,6 +275,32 @@ export function useAssistance(): AssistanceSnapshot {
   const [snapshot, setSnapshot] = useState<AssistanceSnapshot>(readSnapshot);
   useEffect(() => subscribeAssistance(() => setSnapshot(readSnapshot())), []);
   return snapshot;
+}
+
+/* ---------- Google Maps (keyless) helpers ---------- */
+
+const toCoords = (lat?: number, lng?: number): string | null =>
+  typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)
+    ? `${lat.toFixed(6)},${lng.toFixed(6)}`
+    : null;
+
+/** Keyless Google Maps iframe embed (works without an API key). */
+export function mapsEmbedSrc(input: { lat?: number; lng?: number; query?: string }): string {
+  const coords = toCoords(input.lat, input.lng);
+  const q = coords ?? encodeURIComponent((input.query ?? '').trim());
+  return `https://maps.google.com/maps?q=${q}&z=15&output=embed`;
+}
+
+/** Open the location in Google Maps (new tab). */
+export function mapsOpenUrl(input: { lat?: number; lng?: number; query?: string }): string {
+  const coords = toCoords(input.lat, input.lng);
+  const query = coords ?? (input.query ?? '').trim();
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+/** Turn-by-turn directions to the patient in Google Maps (volunteer side). */
+export function mapsDirectionsUrl(lat: number, lng: number): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`;
 }
 
 /* ---------- Display helpers ---------- */

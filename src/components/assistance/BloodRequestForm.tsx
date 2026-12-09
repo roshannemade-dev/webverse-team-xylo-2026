@@ -4,6 +4,10 @@ import {
   Droplets,
   Flame,
   MapPin,
+  Map as MapIcon,
+  LocateFixed,
+  ExternalLink,
+  X,
   Minus,
   Phone,
   Plus,
@@ -11,10 +15,13 @@ import {
   History,
 } from 'lucide-react';
 import StatusStepper from './StatusStepper';
+import { useGpsCapture } from './geo';
 import {
   addBloodRequest,
   useAssistance,
   BLOOD_GROUPS,
+  mapsEmbedSrc,
+  mapsOpenUrl,
   timeAgo,
   type BloodUrgency,
 } from './store';
@@ -35,6 +42,15 @@ export default function BloodRequestForm() {
   const [message, setMessage] = useState('');
   const [successAt, setSuccessAt] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const { coords, locating, error: locError, capture, reset: resetGps } = useGpsCapture();
+  const [previewQuery, setPreviewQuery] = useState('');
+
+  // Debounce the typed location into the Google Maps preview query
+  useEffect(() => {
+    if (coords) return;
+    const t = window.setTimeout(() => setPreviewQuery(hospital.trim()), 700);
+    return () => window.clearTimeout(t);
+  }, [hospital, coords]);
 
   const mine = useMemo(
     () => blood.filter((r) => r.mine).sort((a, b) => b.createdAt - a.createdAt),
@@ -49,22 +65,32 @@ export default function BloodRequestForm() {
 
   const clampUnits = (value: number) => Math.min(10, Math.max(1, Math.round(value) || 1));
 
+  // GPS capture — auto-writes the reverse-geocoded address into the text field
+  const captureLocation = () =>
+    capture((address) => {
+      setHospital(address);
+      setError('');
+    });
+
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!bloodGroup) {
       setError('Please choose a blood group — donors filter by it.');
       return;
     }
-    if (hospital.trim().length < 3) {
-      setError('Please enter the hospital / location so volunteers can find you.');
+    const hospitalFinal = hospital.trim() || (coords ? `GPS location (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})` : '');
+    if (hospitalFinal.length < 3) {
+      setError('Add the hospital / location — or tap “Use my current location”.');
       return;
     }
-    addBloodRequest({ bloodGroup, units, hospital, urgency, message });
+    addBloodRequest({ bloodGroup, units, hospital: hospitalFinal, urgency, message, lat: coords?.lat, lng: coords?.lng });
     setBloodGroup('');
     setUnits(1);
     setHospital('');
     setUrgency('Normal');
     setMessage('');
+    resetGps();
+    setPreviewQuery('');
     setError('');
     setSuccessAt(Date.now());
   };
@@ -137,8 +163,49 @@ export default function BloodRequestForm() {
               value={hospital}
               onChange={(e) => { setHospital(e.target.value); setError(''); }}
               placeholder="e.g. Ruby Hall Clinic, Shivaji Nagar"
-              required
+              aria-describedby="cc-map-hint"
             />
+            <div className="cc-map-actions" id="cc-map-hint">
+              <button type="button" className="cc-map-btn" onClick={captureLocation} disabled={locating}>
+                <LocateFixed size={13} aria-hidden="true" /> {locating ? 'Locating…' : 'Use my current location'}
+              </button>
+              <a
+                className="cc-map-btn ghost"
+                href={mapsOpenUrl(coords ? { lat: coords.lat, lng: coords.lng } : { query: hospital || 'hospital near me' })}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MapIcon size={13} aria-hidden="true" /> Open in Google Maps <ExternalLink size={11} aria-hidden="true" />
+              </a>
+              {coords && (
+                  <button type="button" className="cc-map-clear" onClick={() => { resetGps(); setPreviewQuery(''); }}>
+                    <X size={12} aria-hidden="true" /> Clear GPS
+                  </button>
+              )}
+            </div>
+            {locError && <p className="cc-map-error" role="alert">{locError}</p>}
+            {(coords || previewQuery.length >= 3) && (
+              <figure className="cc-map-preview">
+                <iframe
+                  key={coords ? 'gps' : previewQuery}
+                  title={coords ? 'Captured location on Google Maps' : `Google Maps preview of ${previewQuery}`}
+                  src={mapsEmbedSrc(coords ? { lat: coords.lat, lng: coords.lng } : { query: previewQuery })}
+                  width="100%"
+                  height="168"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+                <figcaption>
+                  {coords ? (
+                    <><b>Precise GPS location attached</b> — {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}.{' '}
+                      <a href={mapsOpenUrl({ lat: coords.lat, lng: coords.lng })} target="_blank" rel="noreferrer">Open in Google Maps</a></>
+                  ) : (
+                    <>Map preview for “<b>{previewQuery}</b>” — check the pin before submitting.{' '}
+                      <a href={mapsOpenUrl({ query: previewQuery })} target="_blank" rel="noreferrer">Open in Google Maps</a></>
+                  )}
+                </figcaption>
+              </figure>
+            )}
           </div>
 
           <div className="cc-field full">
@@ -203,6 +270,11 @@ export default function BloodRequestForm() {
                       <b>{r.units} unit{r.units === 1 ? '' : 's'} of {r.bloodGroup}</b>
                       <small>
                         <span><MapPin size={11} aria-hidden="true" />{r.hospital}</span>
+                        {typeof r.lat === 'number' && typeof r.lng === 'number' && (
+                          <a className="cc-map-inline" href={mapsOpenUrl({ lat: r.lat, lng: r.lng })} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                            <ExternalLink size={10} aria-hidden="true" />Google Maps
+                          </a>
+                        )}
                         <span>{timeAgo(r.createdAt)}</span>
                       </small>
                     </div>
