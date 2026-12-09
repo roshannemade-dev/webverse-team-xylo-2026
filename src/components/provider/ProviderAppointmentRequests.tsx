@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowRight,
   BadgeCheck,
   CalendarDays,
   Check,
@@ -22,7 +21,6 @@ import {
   statusLabel,
   statusTone,
   type AppointmentItem,
-  type Role,
 } from '../../types/careconnect';
 
 /** This contract lets Pervez's ProviderAppointments component replace this fallback queue. */
@@ -32,7 +30,6 @@ export type ProviderAppointmentQueueProps = {
   /** `reason` is the doctor's reason, shown to the patient in "My requests". */
   onReject: (appointment: AppointmentItem, reason?: string) => void;
   onReopen?: (appointment: AppointmentItem) => void;
-  onSwitchRole?: (role: Role) => void;
   onLoadSample?: () => void;
 };
 
@@ -49,7 +46,6 @@ export default function ProviderAppointmentRequests({
   onConfirm,
   onReject,
   onReopen,
-  onSwitchRole,
   onLoadSample,
 }: ProviderAppointmentQueueProps) {
   const [query, setQuery] = useState('');
@@ -131,11 +127,6 @@ export default function ProviderAppointmentRequests({
               </button>
             )}
             {onLoadSample && <button type="button" className="provider-button" onClick={onLoadSample}>Load sample patient requests</button>}
-            {onSwitchRole && (
-              <button type="button" className="provider-button ghost" onClick={() => onSwitchRole('Patient')}>
-                Open Patient workspace <ArrowRight size={14} />
-              </button>
-            )}
           </div>
         </div>
       ) : (

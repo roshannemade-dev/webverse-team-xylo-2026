@@ -1,6 +1,5 @@
 import { useMemo, type ComponentType } from 'react';
 import {
-  ArrowRight,
   CalendarDays,
   CheckCircle2,
   Clock3,
@@ -17,7 +16,6 @@ import {
   nextReferenceId,
   normalizeAppointmentStatus,
   type AppointmentItem,
-  type Role,
 } from '../../types/careconnect';
 import {
   patchAppointment,
@@ -29,7 +27,6 @@ import ProviderRequestDesk from './ProviderRequestDesk';
 import './provider.css';
 
 export type ProviderDashboardProps = {
-  onSwitchRole?: (role: Role) => void;
   onNotify?: (message: string) => void;
   /** Appointments team can supply src/components/appointments/ProviderAppointments.tsx here. */
   AppointmentQueue?: ComponentType<ProviderAppointmentQueueProps>;
@@ -40,7 +37,6 @@ export type ProviderDashboardProps = {
  * Blood donation requests stay on the Volunteer side of the demo.
  */
 export default function ProviderDashboard({
-  onSwitchRole,
   onNotify,
   AppointmentQueue,
 }: ProviderDashboardProps) {
@@ -151,7 +147,6 @@ export default function ProviderDashboard({
             onConfirm={confirmAppointment}
             onReject={rejectAppointment}
             onReopen={reopenAppointment}
-            onSwitchRole={onSwitchRole}
             onLoadSample={loadSample}
           />
         </section>
@@ -181,11 +176,6 @@ export default function ProviderDashboard({
             </ol>
             <p className="provider-workflow-note"><CheckCircle2 size={14} /> Provider assistance requests appear in the desk below.</p>
             <div className="provider-side-actions">
-              {onSwitchRole && (
-                <button type="button" className="provider-button" onClick={() => onSwitchRole('Patient')}>
-                  Open Patient workspace <ArrowRight size={14} />
-                </button>
-              )}
               <button type="button" className="provider-button ghost" onClick={loadSample}>Load sample requests</button>
             </div>
           </section>
