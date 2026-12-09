@@ -276,6 +276,32 @@ export function patchAppointment(id: string, patch: Partial<AppointmentItem>): v
   commit({ appointments }, ['appointments']);
 }
 
+/**
+ * Volunteer accepts a health-emergency call-out. Records the volunteer and the
+ * time on the request; the patient, provider desk and Wakanda bar all update.
+ */
+export function acceptVolunteerEmergency(
+  requestId: string,
+  volunteerName: string,
+): boolean {
+  const target = snapshot.requests.find((request) => request.id === requestId);
+  if (!target || target.providerNote?.includes('Accepted by')) return false;
+  patchRequest(requestId, {
+    status: 'In progress',
+    providerNote: `Accepted by ${volunteerName} — responding to the patient now.`,
+    handledAt: new Date().toISOString(),
+  });
+  return true;
+}
+
+/** Mark a volunteer-accepted emergency as completed once the patient is helped. */
+export function completeVolunteerEmergency(requestId: string): void {
+  patchRequest(requestId, {
+    status: REQUEST_STATUS.COMPLETED,
+    handledAt: new Date().toISOString(),
+  });
+}
+
 export function patchCapacity(patch: Partial<ProviderCapacity>): void {
   commit(
     {
@@ -432,29 +458,17 @@ export function seedProviderDemo(): { requestsAdded: number; appointmentsAdded: 
       priority: 'Standard',
     },
     {
-      id: 'demo-emergency-transport',
-      type: 'Emergency transport',
-      destination: 'Provider',
-      details: 'Accessible vehicle',
-      location: 'Koregaon Park, Pune',
-      message: 'Demo request: transport needed for a scheduled clinic visit.',
-      status: REQUEST_STATUS.NEW,
-      createdAt: new Date(now - 42 * 60 * 1000).toISOString(),
-      patientName: 'Alex Morgan (demo)',
-      priority: 'Urgent',
-    },
-    {
       id: 'demo-health-emergency',
       type: 'Health emergency',
       destination: 'Provider',
       details: 'Urgent health support',
       location: 'Baner, Pune',
-      message: 'Demo request: urgent symptoms reported. This does not contact real responders.',
+      message: 'Urgent symptoms reported through the CareConnect request desk.',
       status: REQUEST_STATUS.IN_PROGRESS,
       createdAt: new Date(now - 75 * 60 * 1000).toISOString(),
       patientName: 'Alex Morgan (demo)',
       priority: 'Urgent',
-      providerNote: 'Demo note: for a real emergency, direct the patient to local emergency services.',
+      providerNote: 'Urgent case — prioritise this request.',
     },
     {
       id: 'demo-blood-donation',

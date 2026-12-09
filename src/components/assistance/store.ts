@@ -34,6 +34,21 @@ export type BloodRequest = {
   /** Optional Google Maps coordinates captured in the form. */
   lat?: number;
   lng?: number;
+  /* ---------- Emergency transport (hospital destination + live patient location) ---------- */
+  /** Hospital name typed by the patient. */
+  hospitalName?: string;
+  /** Responding volunteer has an ambulance and will take the patient to hospitalName. */
+  ambulanceRequest?: boolean;
+  /** Volunteer (from VOLUNTEER_ROSTER) who accepted the transport. */
+  acceptedBy?: string;
+  acceptedAt?: number;
+  /** Patient's live location coordinates, refreshed while sharing. */
+  liveLat?: number;
+  liveLng?: number;
+  /** Reading for liveLat/liveLng. */
+  liveUpdatedAt?: number;
+  /** True while the patient page is pushing location updates. */
+  liveSharing?: boolean;
 };
 
 /* ---------- Community help task types ---------- */
@@ -137,11 +152,15 @@ export function addBloodRequest(input: {
   bloodGroup: string;
   units: number;
   hospital: string;
+  /** Hospital name; falls back to the hospital string when omitted. */
+  hospitalName?: string;
   urgency: BloodUrgency;
   message: string;
+  ambulanceRequest?: boolean;
   lat?: number;
   lng?: number;
 }): BloodRequest {
+  const hospitalName = (input.hospitalName ?? input.hospital).trim();
   const request: BloodRequest = {
     id: crypto.randomUUID(),
     patientName: 'You (Alex Morgan)',
@@ -149,6 +168,8 @@ export function addBloodRequest(input: {
     bloodGroup: input.bloodGroup,
     units: Math.min(10, Math.max(1, Math.round(input.units) || 1)),
     hospital: input.hospital.trim(),
+    hospitalName,
+    ambulanceRequest: Boolean(input.ambulanceRequest),
     distanceKm: Math.round((0.6 + Math.random() * 2.2) * 10) / 10,
     urgency: input.urgency,
     message: input.message.trim(),
@@ -183,6 +204,50 @@ export function advanceBloodRequest(id: string): BloodStage | null {
     emit();
   }
   return advanced;
+}
+
+/* ---------- Emergency transport: ambulance acceptance & live location ---------- */
+
+/** Volunteer with an ambulance accepts the patient's transport request. */
+export function acceptAmbulanceRequest(id: string, volunteerName: string): boolean {
+  let accepted = false;
+  const next = getBloodRequests().map((r) => {
+    if (r.id !== id || !r.ambulanceRequest || r.acceptedBy) return r;
+    accepted = true;
+    return { ...r, acceptedBy: volunteerName, acceptedAt: Date.now() };
+  });
+  if (accepted) {
+    writeJSON(BLOOD_KEY, next);
+    emit();
+  }
+  return accepted;
+}
+
+/** Patient starts/stops pushing live location; also seeds the first reading. */
+export function setLiveSharing(
+  id: string,
+  sharing: boolean,
+  coords?: { lat: number; lng: number },
+): void {
+  const next = getBloodRequests().map((r) => {
+    if (r.id !== id) return r;
+    return {
+      ...r,
+      liveSharing: sharing,
+      ...(coords ? { liveLat: coords.lat, liveLng: coords.lng, liveUpdatedAt: Date.now() } : {}),
+    };
+  });
+  writeJSON(BLOOD_KEY, next);
+  emit();
+}
+
+/** Push a fresh live-location reading for a request. */
+export function updateLiveLocation(id: string, lat: number, lng: number): void {
+  const next = getBloodRequests().map((r) =>
+    r.id === id ? { ...r, liveLat: lat, liveLng: lng, liveUpdatedAt: Date.now(), liveSharing: true } : r,
+  );
+  writeJSON(BLOOD_KEY, next);
+  emit();
 }
 
 /** Post a new (non-medical) task on the Community Help Board via the UI. */
@@ -311,17 +376,28 @@ export type VolunteerProfile = {
   role: string;
   area: string;
   isAvailable: boolean;
+  /** Volunteer has an ambulance and can transport patients to hospital. */
+  hasAmbulance?: boolean;
+  /** Ambulance / vehicle registration shown to the patient. */
+  vehicle?: string;
 };
+
+/** Signed-in volunteer for this browser session (the "you" on the volunteer side). */
+export const CURRENT_VOLUNTEER_ID = 'vol-05';
 
 /** Registered peer donors / community volunteers ready for dispatch (demo roster). */
 export const VOLUNTEER_ROSTER: VolunteerProfile[] = [
-  { id: 'vol-01', name: 'Rahul Verma', role: 'Peer donor · O+', area: 'Koregaon Park', isAvailable: true },
-  { id: 'vol-02', name: 'Sneha Kulkarni', role: 'Peer donor · B+', area: 'Baner', isAvailable: true },
-  { id: 'vol-03', name: 'Amit Joshi', role: 'Community volunteer', area: 'Aundh', isAvailable: true },
-  { id: 'vol-04', name: 'Priya Nair', role: 'Peer donor · A+', area: 'Shivajinagar', isAvailable: false },
-  { id: 'vol-05', name: 'Kiran Patil', role: 'Community volunteer', area: 'Wakad', isAvailable: true },
-  { id: 'vol-06', name: 'Meera Iyer', role: 'Peer donor · AB+', area: 'Kothrud', isAvailable: true },
+  { id: 'vol-01', name: 'Rahul Verma', role: 'Peer donor · O+', area: 'Koregaon Park', isAvailable: true, hasAmbulance: false },
+  { id: 'vol-02', name: 'Sneha Kulkarni', role: 'Peer donor · B+', area: 'Baner', isAvailable: true, hasAmbulance: false },
+  { id: 'vol-03', name: 'Amit Joshi', role: 'Community volunteer', area: 'Aundh', isAvailable: true, hasAmbulance: true, vehicle: 'MH-12-AB-4821' },
+  { id: 'vol-04', name: 'Priya Nair', role: 'Peer donor · A+', area: 'Shivajinagar', isAvailable: false, hasAmbulance: false },
+  { id: 'vol-05', name: 'Kiran Patil', role: 'Community volunteer', area: 'Wakad', isAvailable: true, hasAmbulance: true, vehicle: 'MH-14-CQ-7730' },
+  { id: 'vol-06', name: 'Meera Iyer', role: 'Peer donor · AB+', area: 'Kothrud', isAvailable: true, hasAmbulance: false },
 ];
+
+/** The volunteer browsing this screen — has an ambulance in the demo. */
+export const CURRENT_VOLUNTEER =
+  VOLUNTEER_ROSTER.find((v) => v.id === CURRENT_VOLUNTEER_ID) ?? VOLUNTEER_ROSTER[0];
 
 export function getAvailableVolunteerCount(): number {
   return VOLUNTEER_ROSTER.filter((volunteer) => volunteer.isAvailable).length;

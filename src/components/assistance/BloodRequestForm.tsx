@@ -9,15 +9,19 @@ import {
   ExternalLink,
   X,
   Minus,
-  Phone,
   Plus,
   MessageCircle,
   History,
+  Building2,
+  Ambulance,
+  Radio,
 } from 'lucide-react';
 import StatusStepper from './StatusStepper';
-import { useGpsCapture } from './geo';
+import { useGpsCapture, useLiveLocation } from './geo';
 import {
   addBloodRequest,
+  setLiveSharing,
+  updateLiveLocation,
   useAssistance,
   BLOOD_GROUPS,
   mapsEmbedSrc,
@@ -31,18 +35,20 @@ import './assistance.css';
  * BloodRequestForm — Patient view (Emergency Blood Requests module).
  * Patients log an urgent blood request (status starts as 'Submitted') and
  * track their active requests on the shared 4-stage stepper, in real time.
- * Demo only: no real donor is alerted.
  */
 export default function BloodRequestForm() {
   const { blood } = useAssistance();
   const [bloodGroup, setBloodGroup] = useState('');
   const [units, setUnits] = useState(1);
   const [hospital, setHospital] = useState('');
+  const [hospitalName, setHospitalName] = useState('');
+  const [ambulanceRequest, setAmbulanceRequest] = useState(true);
   const [urgency, setUrgency] = useState<BloodUrgency>('Normal');
   const [message, setMessage] = useState('');
   const [successAt, setSuccessAt] = useState<number | null>(null);
   const [error, setError] = useState('');
   const { coords, locating, error: locError, capture, reset: resetGps } = useGpsCapture();
+  const liveLocation = useLiveLocation();
   const [previewQuery, setPreviewQuery] = useState('');
 
   // Debounce the typed location into the Google Maps preview query
@@ -72,6 +78,17 @@ export default function BloodRequestForm() {
       setError('');
     });
 
+  /** Share the patient's live location on the newest request (streamed to volunteers). */
+  const shareLiveLocation = (requestId: string) =>
+    liveLocation.start((next) => updateLiveLocation(requestId, next.lat, next.lng));
+
+  const resetLiveLocation = () => liveLocation.stop();
+
+  const stopLiveLocation = (requestId: string) => {
+    liveLocation.stop();
+    setLiveSharing(requestId, false);
+  };
+
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!bloodGroup) {
@@ -80,16 +97,34 @@ export default function BloodRequestForm() {
     }
     const hospitalFinal = hospital.trim() || (coords ? `GPS location (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})` : '');
     if (hospitalFinal.length < 3) {
-      setError('Add the hospital / location — or tap “Use my current location”.');
+      setError('Add the hospital address / location — or tap “Use my current location”.');
       return;
     }
-    addBloodRequest({ bloodGroup, units, hospital: hospitalFinal, urgency, message, lat: coords?.lat, lng: coords?.lng });
+    if (hospitalName.trim().length < 2) {
+      setError('Enter the hospital name — responders need to know where to take the patient.');
+      return;
+    }
+    const created = addBloodRequest({
+      bloodGroup,
+      units,
+      hospital: hospitalFinal,
+      hospitalName: hospitalName.trim(),
+      urgency,
+      message,
+      ambulanceRequest,
+      lat: coords?.lat,
+      lng: coords?.lng,
+    });
+    // Seed the live-location reading so the volunteer has a pin immediately.
+    if (coords) setLiveSharing(created.id, true, coords);
     setBloodGroup('');
     setUnits(1);
     setHospital('');
+    setHospitalName('');
     setUrgency('Normal');
     setMessage('');
     resetGps();
+    resetLiveLocation();
     setPreviewQuery('');
     setError('');
     setSuccessAt(Date.now());
@@ -142,6 +177,22 @@ export default function BloodRequestForm() {
           </div>
 
           <div className="cc-field full">
+            <span className="cc-field-label">Emergency transport</span>
+            <label className="cc-ambulance-toggle" htmlFor="cc-ambulance">
+              <input
+                id="cc-ambulance"
+                type="checkbox"
+                checked={ambulanceRequest}
+                onChange={(e) => setAmbulanceRequest(e.target.checked)}
+              />
+              <span className="cc-ambulance-body">
+                <b><Ambulance size={14} aria-hidden="true" /> Request ambulance pickup</b>
+                <small>A volunteer with an ambulance accepts the request and drives the patient to the hospital.</small>
+              </span>
+            </label>
+          </div>
+
+          <div className="cc-field full">
             <span className="cc-field-label" id="cc-urgency-label">Urgency level</span>
             <div className="cc-urgency-group" role="radiogroup" aria-labelledby="cc-urgency-label">
               <span className="cc-seg">
@@ -156,7 +207,20 @@ export default function BloodRequestForm() {
           </div>
 
           <div className="cc-field full">
-            <label htmlFor="cc-hospital">Hospital / location</label>
+            <label htmlFor="cc-hospital-name">Hospital name</label>
+            <input
+              id="cc-hospital-name"
+              type="text"
+              value={hospitalName}
+              onChange={(e) => { setHospitalName(e.target.value); setError(''); }}
+              placeholder="e.g. Ruby Hall Clinic"
+              required
+            />
+            <p className="cc-field-hint"><Building2 size={11} aria-hidden="true" /> Responders take the patient to this hospital.</p>
+          </div>
+
+          <div className="cc-field full">
+            <label htmlFor="cc-hospital">Hospital location</label>
             <input
               id="cc-hospital"
               type="text"
@@ -226,13 +290,6 @@ export default function BloodRequestForm() {
           <Droplets size={17} aria-hidden="true" /> Submit Emergency Request
         </button>
 
-        <div className="cc-disclaimer" style={{ marginTop: 12 }}>
-          <Phone size={15} aria-hidden="true" />
-          <span>
-            No real donors or services are alerted by this form. If a life is in immediate danger, call <a href="tel:112">112</a> right now.
-          </span>
-        </div>
-
         {successAt && (
           <div className="cc-success" role="status" aria-live="polite">
             <Check size={16} aria-hidden="true" style={{ flex: '0 0 auto', marginTop: 1 }} />
@@ -283,6 +340,32 @@ export default function BloodRequestForm() {
                       {r.urgency}
                     </span>
                   </div>
+
+                  {r.ambulanceRequest && (
+                    <div className={`cc-live-row${r.acceptedBy ? ' accepted' : ''}`}>
+                      <span className="cc-live-status">
+                        <Ambulance size={13} aria-hidden="true" />
+                        {r.acceptedBy
+                          ? <><b>{r.acceptedBy}</b> is on the way to {r.hospitalName || r.hospital}</>
+                          : 'Waiting for a volunteer with an ambulance to accept'}
+                      </span>
+                      {r.acceptedBy && r.liveSharing && (
+                        <button
+                          type="button"
+                          className="cc-live-btn"
+                          onClick={() => (liveLocation.watching ? stopLiveLocation(r.id) : shareLiveLocation(r.id))}
+                        >
+                          <Radio size={12} aria-hidden="true" />
+                          {liveLocation.watching ? 'Stop sharing live location' : 'Share live location'}
+                        </button>
+                      )}
+                      {r.liveSharing && (
+                        <small className="cc-live-hint">
+                          Live location active{r.liveUpdatedAt ? ` · updated ${timeAgo(r.liveUpdatedAt)}` : ''}
+                        </small>
+                      )}
+                    </div>
+                  )}
 
                   {r.message && <p className="cc-req-msg"><MessageCircle size={11} aria-hidden="true" style={{ verticalAlign: '-1px', marginRight: 5 }} />{r.message}</p>}
 
