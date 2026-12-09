@@ -10,7 +10,7 @@ import {
   MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
-import { formatWhen, isMedicinePickupRequest, type RequestItem } from '../../types/careconnect';
+import { formatWhen, isVolunteerRequest, type RequestItem } from '../../types/careconnect';
 import { replaceRequests, useCareConnectState } from '../../state/careconnectStore';
 import { mapsDirectionsUrl } from '../assistance/store';
 import ProviderStatusStepper from './ProviderStatusStepper';
@@ -47,8 +47,8 @@ export default function ProviderRequestDesk({
         (request) =>
           request.destination === 'Provider' &&
           isProviderRequestType(request.type) &&
-          // Medicine pickups are collected by volunteers, not the provider desk.
-          !isMedicinePickupRequest(request),
+          // Medicine pickup now belongs to volunteers — never show it here.
+          !isVolunteerRequest(request),
       ),
     [requests],
   );
@@ -189,7 +189,7 @@ export default function ProviderRequestDesk({
                 onChange={(event) => setTypeFilter(event.target.value)}
               >
                 <option value="All">All request types</option>
-                <option>Prescription medicine pickup</option>
+                {/* Medicine pickup moved to the Volunteer desk — do not offer it here. */}
                 <option>Health emergency</option>
               </select>
             </span>

@@ -6,7 +6,6 @@ import {
   STORAGE_KEYS,
   isDoctorAvailable,
   normalizeAppointmentStatus,
-  normalizeRequestStatus,
   nextReferenceId,
   type AppointmentItem,
   type DoctorAvailability,
@@ -98,11 +97,6 @@ function normalizeRequest(value: unknown): RequestItem | null {
     priority,
     lat: typeof item.lat === 'number' && Number.isFinite(item.lat) ? item.lat : undefined,
     lng: typeof item.lng === 'number' && Number.isFinite(item.lng) ? item.lng : undefined,
-    attachmentName: optionalString(item.attachmentName),
-    attachmentType: optionalString(item.attachmentType),
-    attachmentData: optionalString(item.attachmentData),
-    acceptedBy: optionalString(item.acceptedBy),
-    acceptedAt: optionalString(item.acceptedAt),
   };
 }
 
@@ -267,22 +261,6 @@ export function patchRequest(id: string, patch: Partial<RequestItem>): void {
   commit({ requests }, ['requests']);
 }
 
-/** Remove a single assistance request (medicine pickup, emergency, etc.). */
-export function removeRequest(id: string): void {
-  const requests = snapshot.requests.filter((request) => request.id !== id);
-  if (requests.length !== snapshot.requests.length) commit({ requests }, ['requests']);
-}
-
-/** Remove every completed assistance request. Returns how many were removed. */
-export function clearCompletedRequests(): number {
-  const requests = snapshot.requests.filter(
-    (request) => normalizeRequestStatus(request.status) !== REQUEST_STATUS.COMPLETED,
-  );
-  const removed = snapshot.requests.length - requests.length;
-  if (removed > 0) commit({ requests }, ['requests']);
-  return removed;
-}
-
 export function patchAppointment(id: string, patch: Partial<AppointmentItem>): void {
   const appointments = snapshot.appointments.map((appointment) => {
     if (appointment.id !== id) return appointment;
@@ -299,49 +277,29 @@ export function patchAppointment(id: string, patch: Partial<AppointmentItem>): v
 }
 
 /**
- * Volunteer accepts a patient request: a health-emergency call-out or a
- * medicine pickup. First responder wins; the patient, provider desk and
- * Wakanda command bar all update from the same store.
+ * Volunteer accepts a health-emergency call-out. Records the volunteer and the
+ * time on the request; the patient, provider desk and Wakanda bar all update.
  */
-export function acceptVolunteerRequest(
+export function acceptVolunteerEmergency(
   requestId: string,
   volunteerName: string,
 ): boolean {
   const target = snapshot.requests.find((request) => request.id === requestId);
-  if (!target || target.acceptedBy) return false;
-  const now = new Date().toISOString();
+  if (!target || target.providerNote?.includes('Accepted by')) return false;
   patchRequest(requestId, {
-    status: REQUEST_STATUS.IN_PROGRESS,
-    providerNote: `Accepted by ${volunteerName} — ${requestKindLabel(target)}`,
-    acceptedBy: volunteerName,
-    acceptedAt: now,
-    handledAt: now,
+    status: 'In progress',
+    providerNote: `Accepted by ${volunteerName} — responding to the patient now.`,
+    handledAt: new Date().toISOString(),
   });
   return true;
 }
 
-function requestKindLabel(request: RequestItem): string {
-  return /medicine|prescription|pharmacy|pickup|pill/i.test(`${request.type} ${request.details}`)
-    ? 'collecting and delivering the medicine now.'
-    : 'responding to the patient now.';
-}
-
-/** Backwards-compatible alias used by the emergency call-out panel. */
-export function acceptVolunteerEmergency(requestId: string, volunteerName: string): boolean {
-  return acceptVolunteerRequest(requestId, volunteerName);
-}
-
-/** Mark a volunteer-accepted request (pickup or emergency) as completed. */
-export function completeVolunteerRequest(requestId: string): void {
+/** Mark a volunteer-accepted emergency as completed once the patient is helped. */
+export function completeVolunteerEmergency(requestId: string): void {
   patchRequest(requestId, {
     status: REQUEST_STATUS.COMPLETED,
     handledAt: new Date().toISOString(),
   });
-}
-
-/** Backwards-compatible alias. */
-export function completeVolunteerEmergency(requestId: string): void {
-  completeVolunteerRequest(requestId);
 }
 
 export function patchCapacity(patch: Partial<ProviderCapacity>): void {

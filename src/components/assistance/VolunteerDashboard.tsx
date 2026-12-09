@@ -18,20 +18,13 @@ import {
   Ambulance,
   Radio,
   Building2,
-  Pill,
-  Image as ImageIcon,
-  Trash2,
-  Maximize2,
-  X,
 } from 'lucide-react';
 import StatusStepper from './StatusStepper';
-import StorageInfo from '../provider/StorageInfo';
+import VolunteerTasks from './VolunteerTasks';
 import {
   acceptAmbulanceRequest,
   advanceBloodRequest,
   clearAllData,
-  clearCompletedBloodRequests,
-  removeBloodRequest,
   mapsDirectionsUrl,
   timeAgo,
   useAssistance,
@@ -40,18 +33,8 @@ import {
   type BloodStage,
   type BloodRequest,
 } from './store';
-import {
-  acceptVolunteerRequest,
-  clearCompletedRequests,
-  completeVolunteerRequest,
-  removeRequest,
-  useCareConnectState,
-} from '../../state/careconnectStore';
-import {
-  isHealthEmergencyRequest,
-  isMedicinePickupRequest,
-  statusLabel,
-} from '../../types/careconnect';
+import { completeVolunteerEmergency, acceptVolunteerEmergency, useCareConnectState } from '../../state/careconnectStore';
+import { isHealthEmergencyRequest, statusLabel } from '../../types/careconnect';
 import './assistance.css';
 
 /** Primary call-to-action for each stage of the 4-stage blood stepper. */
@@ -82,8 +65,6 @@ export default function VolunteerDashboard() {
   const [distanceFilter, setDistanceFilter] = useState<'any' | '2' | '5' | '10'>('any');
   const [criticalOnly, setCriticalOnly] = useState(false);
   const [flash, setFlash] = useState('');
-  /** Full-size attachment viewer: { src, name }. */
-  const [viewer, setViewer] = useState<{ src: string; name: string } | null>(null);
 
   useEffect(() => {
     if (!flash) return;
@@ -120,40 +101,8 @@ export default function VolunteerDashboard() {
     [requests],
   );
 
-  /** Medicine pickups routed to volunteers (prescription/receipt photo optional). */
-  const pickupRequests = useMemo(
-    () =>
-      requests
-        .filter((request) => isMedicinePickupRequest(request))
-        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
-    [requests],
-  );
-
-  const deleteRequestEntry = (id: string, label: string) => {
-    if (window.confirm(`Remove this ${label} entry? This cannot be undone.`)) {
-      removeRequest(id);
-      setFlash('Entry removed.');
-    }
-  };
-
-  const clearOldRequests = () => {
-    if (!window.confirm('Remove all completed requests and delivered blood requests from this browser?')) return;
-    const doneRequests = clearCompletedRequests();
-    const doneBlood = clearCompletedBloodRequests();
-    setFlash(`Cleared ${doneRequests + doneBlood} completed entr${doneRequests + doneBlood === 1 ? 'y' : 'ies'}.`);
-  };
-
-  const respondToPickup = (id: string, patient: string) => {
-    const ok = acceptVolunteerRequest(id, CURRENT_VOLUNTEER.name);
-    setFlash(
-      ok
-        ? `Pickup accepted — collect ${patient}'s medicine and deliver it.`
-        : 'Another volunteer already accepted this pickup.',
-    );
-  };
-
   const respondToEmergency = (id: string, patient: string) => {
-    const ok = acceptVolunteerRequest(id, CURRENT_VOLUNTEER.name);
+    const ok = acceptVolunteerEmergency(id, CURRENT_VOLUNTEER.name);
     setFlash(
       ok
         ? `You are responding to ${patient}'s emergency. Head to the location shown.`
@@ -245,101 +194,6 @@ export default function VolunteerDashboard() {
             )}
           </div>
 
-          <div className="cc-pickup-panel" id="medicine-pickups" aria-label="Medicine pickup requests">
-            <div className="cc-ambulance-head">
-              <span className="cc-pickup-icon"><Pill size={17} aria-hidden="true" /></span>
-              <div>
-                <b>Medicine pickup requests</b>
-                <small>Collect prescriptions from the pharmacy and deliver them to the patient. Photos from the doctor are shown below.</small>
-              </div>
-            </div>
-            {pickupRequests.length === 0 ? (
-              <p className="cc-ambulance-empty">No medicine pickups requested right now.</p>
-            ) : (
-              <div className="cc-ambulance-list">
-                {pickupRequests.map((req) => {
-                  const accepted = Boolean(req.acceptedBy);
-                  const done = statusLabel(req.status) === 'Completed';
-                  const isMine = req.acceptedBy === CURRENT_VOLUNTEER.name;
-                  return (
-                    <div key={req.id} className={`cc-ambulance-row${accepted ? ' accepted' : ''}`}>
-                      <div className="cc-ambulance-row-main">
-                        <span className="cc-pickup-dot"><Pill size={16} aria-hidden="true" /></span>
-                        <div>
-                          <b>{req.patientName || 'Alex Morgan'} · {req.type}</b>
-                          <small><MapPin size={11} aria-hidden="true" /> {req.location}</small>
-                          {req.details && <small>{req.details}</small>}
-                          {req.message && <small>“{req.message}”</small>}
-                          {req.attachmentData && (
-                            <button
-                              type="button"
-                              className="cc-attachment-link"
-                              onClick={() => setViewer({ src: req.attachmentData!, name: req.attachmentName || 'Prescription / receipt photo' })}
-                            >
-                              <ImageIcon size={11} aria-hidden="true" />
-                              {req.attachmentName || 'Prescription / receipt photo'}
-                            </button>
-                          )}
-                          {req.providerNote && <small className="cc-live-status">{req.providerNote}</small>}
-                        </div>
-                      </div>
-                      {req.attachmentData && (
-                        <button
-                          type="button"
-                          className="cc-attachment-thumb"
-                          title="View full-size photo"
-                          aria-label={`View ${req.attachmentName || 'attached photo'} full size`}
-                          onClick={() => setViewer({ src: req.attachmentData!, name: req.attachmentName || 'Prescription / receipt photo' })}
-                        >
-                          <img src={req.attachmentData} alt={req.attachmentName || 'Prescription or receipt attached by the patient'} />
-                          <span className="cc-attachment-zoom"><Maximize2 size={11} aria-hidden="true" /> View</span>
-                        </button>
-                      )}
-                      <div className="cc-ambulance-row-actions">
-                        {done ? (
-                          <span className="cc-ambulance-accepted">Delivered</span>
-                        ) : accepted ? (
-                          <>
-                            <span className="cc-ambulance-accepted">
-                              {isMine ? 'You accepted this pickup' : `Accepted by ${req.acceptedBy}`}
-                            </span>
-                            <button
-                              type="button"
-                              className="cc-fulfill deliver"
-                              onClick={() => { completeVolunteerRequest(req.id); setFlash('Pickup marked delivered.'); }}
-                            >
-                              <Check size={15} aria-hidden="true" /> Mark delivered
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            className="cc-fulfill"
-                            onClick={() => respondToPickup(req.id, req.patientName || 'the patient')}
-                          >
-                            <Pill size={15} aria-hidden="true" /> Accept pickup
-                          </button>
-                        )}
-                        {typeof req.lat === 'number' && typeof req.lng === 'number' && (
-                          <a className="cc-map-inline" href={mapsDirectionsUrl(req.lat, req.lng)} target="_blank" rel="noreferrer">
-                            <ExternalLink size={10} aria-hidden="true" /> Navigate
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          className="cc-remove-entry"
-                          onClick={() => deleteRequestEntry(req.id, 'medicine pickup')}
-                        >
-                          <Trash2 size={11} aria-hidden="true" /> Remove
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
           <div className="cc-emergency-panel" id="emergency-calls" aria-label="Health emergency call-outs">
             <div className="cc-ambulance-head">
               <span className="cc-emergency-icon"><Siren size={17} aria-hidden="true" /></span>
@@ -376,7 +230,7 @@ export default function VolunteerDashboard() {
                             <button
                               type="button"
                               className="cc-fulfill deliver"
-                              onClick={() => { completeVolunteerRequest(req.id); setFlash('Emergency marked completed.'); }}
+                              onClick={() => { completeVolunteerEmergency(req.id); setFlash('Emergency marked completed.'); }}
                             >
                               <Check size={15} aria-hidden="true" /> Mark completed
                             </button>
@@ -395,13 +249,6 @@ export default function VolunteerDashboard() {
                             <ExternalLink size={10} aria-hidden="true" /> Navigate
                           </a>
                         )}
-                        <button
-                          type="button"
-                          className="cc-remove-entry"
-                          onClick={() => deleteRequestEntry(req.id, 'health emergency')}
-                        >
-                          <Trash2 size={11} aria-hidden="true" /> Remove
-                        </button>
                       </div>
                     </div>
                   );
@@ -491,12 +338,7 @@ export default function VolunteerDashboard() {
 
           <div className="cc-feed-meta">
             <span aria-live="polite"><Filter size={10} style={{ verticalAlign: '-1px' }} aria-hidden="true" /> Showing {shown.length} request{shown.length === 1 ? '' : 's'}{filtersActive ? ' (filtered)' : ''}</span>
-            <span className="cc-feed-meta-actions">
-              <span>Sorted by urgency, then distance</span>
-              <button type="button" className="cc-clear-old" onClick={clearOldRequests}>
-                <Trash2 size={11} aria-hidden="true" /> Remove old entries
-              </button>
-            </span>
+            <span>Sorted by urgency, then distance</span>
           </div>
 
           {shown.length === 0 ? (
@@ -553,29 +395,15 @@ export default function VolunteerDashboard() {
                         {req.status === 'Approved' && '③ Approved — hand over and mark delivered.'}
                         {req.status === 'Delivered / Fulfilled' && '✓ Fulfilled — patient has been served.'}
                       </small>
-                      <span className="cc-feed-foot-actions">
-                        {action ? (
-                          <button type="button" className={`cc-fulfill ${action.cls}`} onClick={() => handleFulfill(req)}>
-                            <action.Icon size={15} aria-hidden="true" /> {action.label}
-                          </button>
-                        ) : (
-                          <button type="button" className="cc-fulfill" disabled>
-                            <Check size={15} aria-hidden="true" /> Fulfilled — thank you
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="cc-remove-entry"
-                          onClick={() => {
-                            if (window.confirm('Remove this blood request entry? This cannot be undone.')) {
-                              removeBloodRequest(req.id);
-                              setFlash('Entry removed.');
-                            }
-                          }}
-                        >
-                          <Trash2 size={11} aria-hidden="true" /> Remove
+                      {action ? (
+                        <button type="button" className={`cc-fulfill ${action.cls}`} onClick={() => handleFulfill(req)}>
+                          <action.Icon size={15} aria-hidden="true" /> {action.label}
                         </button>
-                      </span>
+                      ) : (
+                        <button type="button" className="cc-fulfill" disabled>
+                          <Check size={15} aria-hidden="true" /> Fulfilled — thank you
+                        </button>
+                      )}
                     </div>
                   </article>
                 );
@@ -583,6 +411,8 @@ export default function VolunteerDashboard() {
             </div>
           )}
         </section>
+
+        <VolunteerTasks onNotify={setFlash} />
 
         {/* ---------- Aside ---------- */}
         <aside className="workspace-aside" id="response-guide">
@@ -604,23 +434,8 @@ export default function VolunteerDashboard() {
               <RotateCcw size={13} aria-hidden="true" /> Clear all data
             </button>
           </div>
-          <StorageInfo />
         </aside>
       </div>
-
-      {viewer && (
-        <div className="overlay" onClick={() => setViewer(null)} role="dialog" aria-modal="true" aria-label="Attached photo">
-          <div className="cc-viewer" onClick={(e) => e.stopPropagation()}>
-            <div className="cc-viewer-head">
-              <b><ImageIcon size={14} aria-hidden="true" /> {viewer.name}</b>
-              <button type="button" className="close" onClick={() => setViewer(null)} aria-label="Close photo">
-                <X size={18} />
-              </button>
-            </div>
-            <img src={viewer.src} alt={viewer.name} />
-          </div>
-        </div>
-      )}
 
       {flash && <div className="toast" role="status" aria-live="polite"><Check size={16} aria-hidden="true" /> {flash}</div>}
     </div>
