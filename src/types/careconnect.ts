@@ -15,6 +15,7 @@ export const STORAGE_KEYS = {
   requests: 'careconnect-requests',
   appointments: 'careconnect-appointments',
   capacity: 'careconnect-provider-capacity',
+  doctorAvailability: 'careconnect-doctor-availability',
 } as const;
 
 export const REQUEST_STATUS = {
@@ -28,6 +29,8 @@ export const APPOINTMENT_STATUS = {
   PENDING: 'Pending',
   CONFIRMED: 'Confirmed',
   REJECTED: 'Rejected',
+  /** Phase 2: booking whose doctor was marked unavailable after it was made. */
+  DISRUPTED: 'Disrupted',
 } as const;
 
 export const PROVIDER_REQUEST_TYPES = [
@@ -82,6 +85,8 @@ export type AppointmentItem = {
   handledAt?: string;
   providerNote?: string;
   patientName?: string;
+  /** Provider-side reschedule note ("Rescheduled from Dr. X · Dec 9, 10:30 AM"). */
+  rescheduleNote?: string;
 };
 
 export type ProviderCapacity = {
@@ -140,6 +145,7 @@ export function normalizeRequestStatus(status?: string): string {
 export function normalizeAppointmentStatus(status?: string): string {
   const value = (status || APPOINTMENT_STATUS.PENDING).trim();
   if (clean(value) === 'declined') return APPOINTMENT_STATUS.REJECTED;
+  if (clean(value) === 'disrupted') return APPOINTMENT_STATUS.DISRUPTED;
   return value;
 }
 
@@ -149,6 +155,7 @@ export function statusLabel(status?: string): string {
 
 export function statusTone(status?: string): StatusTone {
   const value = clean(statusLabel(status));
+  if (value === 'disrupted') return 'rejected';
   if (value === 'new' || value === 'pending') return 'pending';
   if (value === 'in progress' || value === 'in review' || value === 'accepted') return 'active';
   if (value === 'confirmed') return 'confirmed';
@@ -201,6 +208,57 @@ export function appointmentPlace(appointment: Pick<AppointmentItem, 'doctor' | '
 /** Default reason used when a doctor rejects without typing one. */
 export const DEFAULT_REJECTION_REASON =
   'The doctor is unavailable for the selected slot. Please choose another date or doctor.';
+
+/* ---------- Doctor directory & Phase 2 availability ---------- */
+
+/** Shared doctor directory — the same doctors the Patient books with and the Provider manages. */
+export type DoctorProfile = {
+  id: string;
+  name: string;
+  specialty: string;
+  hospital: string;
+  address: string;
+  experience: string;
+  image: string;
+  rating: string;
+  color: string;
+};
+
+export const DOCTOR_DIRECTORY: DoctorProfile[] = [
+  { id: 'dr-sarah-mitchell', name: 'Dr. Sarah Mitchell', specialty: 'Cardiology', hospital: 'Green Valley Hospital', address: 'Green Valley Road, Koregaon Park, Pune – 411001', experience: '12 years experience', image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&crop=faces', rating: '4.9', color: '#dcefeb' },
+  { id: 'dr-james-wilson', name: 'Dr. James Wilson', specialty: 'General Medicine', hospital: 'Kenisha Medical Center', address: 'FC Road, Shivajinagar, Pune – 411005', experience: '10 years experience', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&crop=faces', rating: '4.8', color: '#e4eee9' },
+  { id: 'dr-emily-chen', name: 'Dr. Emily Chen', specialty: 'Pediatrics', hospital: 'SA Bayath Clinic', address: 'Baner Road, Baner, Pune – 411045', experience: '8 years experience', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=400&fit=crop&crop=faces', rating: '4.9', color: '#f2eae0' },
+  { id: 'dr-priya-sharma', name: 'Dr. Priya Sharma', specialty: 'Dermatology', hospital: 'Green Valley Hospital', address: 'Green Valley Road, Koregaon Park, Pune – 411001', experience: '9 years experience', image: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=400&fit=crop&crop=faces', rating: '4.8', color: '#e8f0e4' },
+  { id: 'dr-michael-brown', name: 'Dr. Michael Brown', specialty: 'Orthopedics', hospital: 'Kenisha Medical Center', address: 'FC Road, Shivajinagar, Pune – 411005', experience: '14 years experience', image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&h=400&fit=crop&crop=faces', rating: '4.7', color: '#e6ecf5' },
+  { id: 'dr-anita-desai', name: 'Dr. Anita Desai', specialty: 'Neurology', hospital: 'SA Bayath Clinic', address: 'Baner Road, Baner, Pune – 411045', experience: '11 years experience', image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=400&fit=crop&crop=faces', rating: '4.9', color: '#f0e8f5' },
+];
+
+/** Availability map keyed by doctor name (appointments reference doctors by name). Missing = available. */
+export type DoctorAvailability = Record<string, boolean>;
+
+export function isDoctorAvailable(availability: DoctorAvailability | undefined, doctorName: string): boolean {
+  return availability?.[doctorName] !== false;
+}
+
+export function availableDoctorCount(availability: DoctorAvailability | undefined): number {
+  return DOCTOR_DIRECTORY.filter((doctor) => isDoctorAvailable(availability, doctor.name)).length;
+}
+
+/** Active bookings (Pending or Confirmed) that a doctor's unavailability would disrupt. */
+export function activeAppointmentsForDoctor(appointments: AppointmentItem[], doctorName: string): AppointmentItem[] {
+  return appointments.filter(
+    (appointment) =>
+      appointment.doctor === doctorName &&
+      (normalizeAppointmentStatus(appointment.status) === APPOINTMENT_STATUS.PENDING ||
+        normalizeAppointmentStatus(appointment.status) === APPOINTMENT_STATUS.CONFIRMED),
+  );
+}
+
+export function disruptedAppointmentCount(appointments: AppointmentItem[]): number {
+  return appointments.filter(
+    (appointment) => normalizeAppointmentStatus(appointment.status) === APPOINTMENT_STATUS.DISRUPTED,
+  ).length;
+}
 
 export function formatShortDate(value: string): string {
   const date = new Date(value);

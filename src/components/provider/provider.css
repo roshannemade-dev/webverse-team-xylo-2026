@@ -293,3 +293,63 @@
   .provider-filters { flex-direction: column; }
   .provider-select-wrap select { width: 100%; }
 }
+
+/* ---------- Phase 2: doctor availability panel ---------- */
+.provider-availability{background:#fff;border:1px solid #e6efec;border-radius:12px;padding:24px;margin:22px 0}
+.provider-availability-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.provider-availability-heading h2{font-size:19px;letter-spacing:-.4px;margin:7px 0}
+.provider-availability-heading p{font-size:11.5px;color:#8ba098;line-height:1.6;max-width:560px}
+.provider-kicker{font-size:9px;font-weight:800;letter-spacing:1.3px;color:#2a9a87}
+.provider-availability-count{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#258b77;background:#eef8f4;border-radius:20px;padding:8px 11px;white-space:nowrap}
+.provider-availability-count.alert{background:#fff0ec;color:#c04a30}
+.provider-doctor-list{display:grid;gap:9px}
+.provider-doctor-row{display:flex;align-items:center;gap:12px;border:1px solid #e9f0ed;border-radius:10px;padding:11px 13px;background:#fff}
+.provider-doctor-row.unavailable{background:#fff8f6;border-color:#f5d5cc}
+.provider-doctor-avatar{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:0 0 auto}
+.provider-doctor-avatar img{width:100%;height:100%;object-fit:cover}
+.provider-doctor-info{flex:1;min-width:0}
+.provider-doctor-info b{font-size:12px;display:block}
+.provider-doctor-info small{font-size:10px;color:#8ba098;display:block;margin-top:3px}
+.provider-doctor-status{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;border-radius:20px;padding:4px 8px;margin-top:7px}
+.provider-doctor-status.available{background:#eaf7f1;color:#22896f}
+.provider-doctor-status.unavailable{background:#fdeae4;color:#c04a30}
+.provider-doctor-info .provider-doctor-disrupted{color:#c0563f;font-weight:600}
+.provider-availability-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid #188c79;background:#188c79;color:#fff;border-radius:7px;padding:9px 12px;font-size:10.5px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+.provider-availability-toggle.mark-available{background:#fff;color:#188c79}
+.provider-availability-toggle:hover{filter:brightness(.96)}
+.provider-availability-note{display:flex;gap:7px;align-items:flex-start;margin-top:14px;font-size:10px;line-height:1.6;color:#94a8a1;background:#f6faf8;border-radius:8px;padding:10px 12px}
+@media(max-width:640px){.provider-availability{padding:17px}.provider-doctor-row{flex-wrap:wrap}.provider-availability-toggle{width:100%;justify-content:center}.provider-availability-heading{flex-direction:column}}
+.provider-disrupted-note{display:flex;gap:8px;align-items:flex-start;background:#fff3ef;border:1px solid #f6cfc4;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:10.5px;line-height:1.6;color:#a8503a}
+.provider-disrupted-note svg{flex:0 0 auto;margin-top:1px;color:#d9522f}
+.provider-overview-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.provider-stat.alert .provider-stat-icon { background: #feeae4; color: #d9522f; }
+.provider-stat.alert b { color: #c04a30; }
+@media (max-width: 1100px) { .provider-overview-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .provider-overview-4 { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Provider: doctor + patient identity, reschedule ---------- */
+.provider-patient-line { display: inline-flex; align-items: center; gap: 5px; color: #5c7c74 !important; margin-top: 6px !important; }
+.provider-patient-line b { font-weight: 700; color: #244a44; }
+.provider-name-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 2px; }
+.provider-name-pair > span { display: grid; grid-template-columns: 14px 1fr; align-items: center; column-gap: 7px; background: #f6faf9; border: 1px solid #e9f1ee; border-radius: 8px; padding: 8px 10px; color: #6d8b84; }
+.provider-name-pair small { font-size: 8.5px; letter-spacing: .9px; text-transform: uppercase; font-weight: 800; color: #93a9a2; grid-column: 2; }
+.provider-name-pair b { font-size: 11.5px; color: #22463f; grid-column: 2; }
+.provider-reschedule-note { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #4a7f74; background: #eef8f4; border-radius: 7px; padding: 8px 10px; margin-top: 10px; }
+.provider-card-actions button.reschedule { background: #fff; border-color: #9ed3c6; color: #16876f; }
+
+.provider-reschedule-modal { width: min(520px, 100%); }
+.provider-reschedule-current { display: grid; gap: 6px; background: #f5faf8; border: 1px solid #e6efec; border-radius: 9px; padding: 11px 13px; margin-top: 16px; }
+.provider-reschedule-current span { font-size: 11px; color: #59776f; }
+.provider-reschedule-current b { display: inline-block; min-width: 84px; font-size: 8.5px; letter-spacing: .9px; text-transform: uppercase; color: #97aaa3; }
+.provider-field { display: block; margin-top: 14px; }
+.provider-field > span { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: #4d6f67; margin-bottom: 6px; }
+.provider-field select, .provider-field input { width: 100%; border: 1px solid #ddeae5; background: #fff; border-radius: 7px; padding: 10px; font-size: 12px; color: #38564f; }
+.provider-reschedule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.provider-quick-times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.provider-quick-times button { border: 1px solid #e2eeea; background: #fff; color: #63837b; border-radius: 6px; padding: 7px 10px; font-size: 10.5px; font-weight: 600; }
+.provider-quick-times button.selected { background: #188c79; border-color: #188c79; color: #fff; }
+.provider-reschedule-preview { margin-top: 14px; background: #f2faf7; border-radius: 8px; padding: 10px 12px; font-size: 11px; color: #40675f; line-height: 1.5; }
+.provider-reschedule-preview b { color: #16796a; }
+.provider-reschedule-preview small { display: block; font-size: 9.5px; color: #8ba79f; margin-top: 5px; }
+.provider-reschedule-warning { display: flex; gap: 6px; align-items: flex-start; margin-top: 10px; font-size: 10px; line-height: 1.5; background: #fff4f0; border: 1px solid #f7d2c7; color: #b3543b; border-radius: 7px; padding: 9px 10px; }
+@media (max-width: 560px) { .provider-name-pair, .provider-reschedule-grid { grid-template-columns: 1fr; } }

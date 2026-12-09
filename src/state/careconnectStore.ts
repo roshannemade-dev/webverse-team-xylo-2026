@@ -4,7 +4,11 @@ import {
   DEFAULT_PROVIDER_CAPACITY,
   REQUEST_STATUS,
   STORAGE_KEYS,
+  isDoctorAvailable,
+  normalizeAppointmentStatus,
+  nextReferenceId,
   type AppointmentItem,
+  type DoctorAvailability,
   type ProviderCapacity,
   type RequestDestination,
   type RequestItem,
@@ -14,6 +18,8 @@ export type CareConnectSnapshot = {
   requests: RequestItem[];
   appointments: AppointmentItem[];
   capacity: ProviderCapacity;
+  /** Phase 2: per-doctor availability flags, keyed by doctor name. Missing = available. */
+  doctorAvailability: DoctorAvailability;
 };
 
 type StorageName = keyof typeof STORAGE_KEYS;
@@ -115,6 +121,7 @@ function normalizeAppointment(value: unknown): AppointmentItem | null {
     handledAt: optionalString(item.handledAt),
     providerNote: optionalString(item.providerNote),
     patientName: optionalString(item.patientName),
+    rescheduleNote: optionalString(item.rescheduleNote),
   };
 }
 
@@ -131,6 +138,16 @@ function normalizeCapacity(value: unknown): ProviderCapacity {
   };
 }
 
+function normalizeDoctorAvailability(value: unknown): DoctorAvailability {
+  const item = asRecord(value);
+  if (!item) return {};
+  const availability: DoctorAvailability = {};
+  for (const [name, flag] of Object.entries(item)) {
+    if (typeof flag === 'boolean' && name.trim()) availability[name] = flag;
+  }
+  return availability;
+}
+
 function normalizeList<T>(key: string, normalize: (value: unknown) => T | null): T[] {
   const value = readStorage(key);
   if (!Array.isArray(value)) return [];
@@ -142,6 +159,7 @@ function readSnapshot(): CareConnectSnapshot {
     requests: normalizeList<RequestItem>(STORAGE_KEYS.requests, normalizeRequest),
     appointments: normalizeList<AppointmentItem>(STORAGE_KEYS.appointments, normalizeAppointment),
     capacity: normalizeCapacity(readStorage(STORAGE_KEYS.capacity)),
+    doctorAvailability: normalizeDoctorAvailability(readStorage(STORAGE_KEYS.doctorAvailability)),
   };
 }
 
@@ -184,6 +202,7 @@ function persist(names: StorageName[]): void {
     if (name === 'requests') writeStorage(STORAGE_KEYS.requests, snapshot.requests);
     if (name === 'appointments') writeStorage(STORAGE_KEYS.appointments, snapshot.appointments);
     if (name === 'capacity') writeStorage(STORAGE_KEYS.capacity, snapshot.capacity);
+    if (name === 'doctorAvailability') writeStorage(STORAGE_KEYS.doctorAvailability, snapshot.doctorAvailability);
   }
 }
 
@@ -272,6 +291,122 @@ export function patchCapacity(patch: Partial<ProviderCapacity>): void {
 
 export function resetProviderCapacity(): void {
   commit({ capacity: { ...DEFAULT_PROVIDER_CAPACITY, updatedAt: new Date().toISOString() } }, ['capacity']);
+}
+
+/* ---------- Phase 2: doctor unavailability & rescheduling ---------- */
+
+/**
+ * Flip a doctor's availability flag. When a doctor is marked unavailable, every
+ * active booking (Pending or Confirmed) for that doctor is automatically
+ * flagged `Disrupted` so patients can reschedule. Marking a doctor available
+ * again does not auto-restore disrupted bookings — the patient reschedules.
+ * Returns the number of appointments disrupted by this toggle.
+ */
+export function toggleDoctorAvailability(doctorName: string): { available: boolean; disruptedCount: number } {
+  const name = doctorName.trim();
+  if (!name) return { available: true, disruptedCount: 0 };
+  const available = !isDoctorAvailable(snapshot.doctorAvailability, name);
+  const doctorAvailability = { ...snapshot.doctorAvailability, [name]: available };
+
+  let disruptedCount = 0;
+  const appointments = available
+    ? snapshot.appointments
+    : snapshot.appointments.map((appointment) => {
+        const status = normalizeAppointmentStatus(appointment.status);
+        if (
+          appointment.doctor === name &&
+          (status === APPOINTMENT_STATUS.PENDING || status === APPOINTMENT_STATUS.CONFIRMED)
+        ) {
+          disruptedCount += 1;
+          return normalizeAppointment({
+            ...appointment,
+            status: APPOINTMENT_STATUS.DISRUPTED,
+            handledAt: new Date().toISOString(),
+          }) || appointment;
+        }
+        return appointment;
+      });
+
+  commit({ doctorAvailability, appointments }, ['doctorAvailability', 'appointments']);
+  return { available, disruptedCount };
+}
+
+/**
+ * Provider-side reschedule: works on ANY appointment status (Pending, Confirmed,
+ * Rejected, Disrupted) at any time. Moves it to the chosen doctor/date/time,
+ * marks it Confirmed with a reference ID, and keeps a human-readable note of the
+ * original slot so the patient can see what changed.
+ */
+export function providerRescheduleAppointment(
+  appointmentId: string,
+  next: { doctor: string; specialty: string; hospital: string; address: string; date: string; time: string },
+): boolean {
+  const target = snapshot.appointments.find((appointment) => appointment.id === appointmentId);
+  if (!target) return false;
+  const movedFrom = `Rescheduled from ${target.doctor} · ${target.date} · ${target.time}`;
+  const appointments = snapshot.appointments.map((appointment) => {
+    if (appointment.id !== appointmentId) return appointment;
+    const referenceId =
+      appointment.referenceId && /^HC-\d+$/.test(appointment.referenceId)
+        ? appointment.referenceId
+        : nextReferenceId(snapshot.appointments);
+    return (
+      normalizeAppointment({
+        ...appointment,
+        doctor: next.doctor,
+        specialty: next.specialty,
+        hospital: next.hospital,
+        address: next.address,
+        date: next.date,
+        time: next.time,
+        status: APPOINTMENT_STATUS.CONFIRMED,
+        referenceId,
+        rejectionReason: undefined,
+        providerNote: undefined,
+        rescheduleNote: movedFrom,
+        handledAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }) || appointment
+    );
+  });
+  commit({ appointments }, ['appointments']);
+  return true;
+}
+
+/**
+ * Move a disrupted appointment to a new doctor/date/time. The old disrupted
+ * slot is replaced in place (no duplicate active bookings) and the new booking
+ * is Confirmed, which drops the disrupted counter back to baseline.
+ */
+export function rescheduleAppointment(
+  appointmentId: string,
+  next: { doctor: string; specialty: string; hospital: string; address: string; date: string; time: string },
+): boolean {
+  const target = snapshot.appointments.find((appointment) => appointment.id === appointmentId);
+  if (!target) return false;
+  const appointments = snapshot.appointments.map((appointment) => {
+    if (appointment.id !== appointmentId) return appointment;
+    return (
+      normalizeAppointment({
+        ...appointment,
+        doctor: next.doctor,
+        specialty: next.specialty,
+        hospital: next.hospital,
+        address: next.address,
+        date: next.date,
+        time: next.time,
+        status: APPOINTMENT_STATUS.CONFIRMED,
+        referenceId: nextReferenceId(snapshot.appointments, appointment.referenceId),
+        rejectionReason: undefined,
+        providerNote: undefined,
+        rescheduleNote: `Rescheduled from ${target.doctor} · ${target.date} · ${target.time}`,
+        handledAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }) || appointment
+    );
+  });
+  commit({ appointments }, ['appointments']);
+  return true;
 }
 
 /** Adds clearly labelled examples so a reviewer can exercise the queues immediately. */

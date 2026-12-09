@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType } from 'react';
+import { useMemo, useState, type ComponentType } from 'react';
 import {
   ArrowRight,
   CalendarDays,
@@ -9,11 +9,13 @@ import {
   Inbox,
   Sparkles,
   Stethoscope,
+  TriangleAlert,
   Users,
 } from 'lucide-react';
 import {
   APPOINTMENT_STATUS,
   DEFAULT_REJECTION_REASON,
+  availableDoctorCount,
   nextReferenceId,
   normalizeAppointmentStatus,
   type AppointmentItem,
@@ -25,6 +27,8 @@ import {
   useCareConnectState,
 } from '../../state/careconnectStore';
 import ProviderAppointmentRequests, { type ProviderAppointmentQueueProps } from './ProviderAppointmentRequests';
+import ProviderDoctorAvailability from './ProviderDoctorAvailability';
+import ProviderRescheduleModal from './ProviderRescheduleModal';
 import ProviderRequestDesk from './ProviderRequestDesk';
 import './provider.css';
 
@@ -44,7 +48,8 @@ export default function ProviderDashboard({
   onNotify,
   AppointmentQueue,
 }: ProviderDashboardProps) {
-  const { appointments } = useCareConnectState();
+  const { appointments, doctorAvailability } = useCareConnectState();
+  const [rescheduleTarget, setRescheduleTarget] = useState<AppointmentItem | null>(null);
   const AppointmentQueueComponent = AppointmentQueue ?? ProviderAppointmentRequests;
 
   const pendingAppointments = useMemo(
@@ -53,6 +58,10 @@ export default function ProviderDashboard({
   );
   const confirmedAppointments = useMemo(
     () => appointments.filter((a) => normalizeAppointmentStatus(a.status) === APPOINTMENT_STATUS.CONFIRMED),
+    [appointments],
+  );
+  const disruptedAppointments = useMemo(
+    () => appointments.filter((a) => normalizeAppointmentStatus(a.status) === APPOINTMENT_STATUS.DISRUPTED),
     [appointments],
   );
 
@@ -72,9 +81,19 @@ export default function ProviderDashboard({
       tone: 'mint',
     },
     {
+      label: 'DISRUPTED APPOINTMENTS',
+      value: disruptedAppointments.length,
+      hint:
+        disruptedAppointments.length > 0
+          ? 'Doctor unavailable — patients must reschedule'
+          : 'No patient bookings disrupted',
+      icon: <TriangleAlert size={20} />,
+      tone: 'alert',
+    },
+    {
       label: 'TOTAL RECEIVED',
       value: appointments.length,
-      hint: 'Appointment requests in this browser',
+      hint: `Appointment requests · ${availableDoctorCount(doctorAvailability)} doctors available`,
       icon: <Inbox size={20} />,
       tone: 'blue',
     },
@@ -131,7 +150,7 @@ export default function ProviderDashboard({
         <div className="provider-role-badge"><Stethoscope size={18} /> Provider dashboard</div>
       </section>
 
-      <div className="provider-overview" aria-label="Provider appointment overview">
+      <div className="provider-overview provider-overview-4" aria-label="Provider appointment overview">
         {stats.map((stat) => (
           <article className={`provider-stat ${stat.tone}`} key={stat.label}>
             <span className="provider-stat-icon">{stat.icon}</span>
@@ -153,6 +172,7 @@ export default function ProviderDashboard({
             onReopen={reopenAppointment}
             onSwitchRole={onSwitchRole}
             onLoadSample={loadSample}
+            onReschedule={setRescheduleTarget}
           />
         </section>
 
@@ -191,6 +211,20 @@ export default function ProviderDashboard({
           </section>
         </aside>
       </div>
+
+      {rescheduleTarget && (
+        <ProviderRescheduleModal
+          appointment={rescheduleTarget}
+          doctorAvailability={doctorAvailability}
+          onClose={() => setRescheduleTarget(null)}
+          onDone={(message) => {
+            setRescheduleTarget(null);
+            onNotify?.(message);
+          }}
+        />
+      )}
+
+      <ProviderDoctorAvailability onNotify={onNotify} />
 
       <ProviderRequestDesk onNotify={onNotify} />
     </div>
