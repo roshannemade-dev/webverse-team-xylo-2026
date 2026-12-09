@@ -1424,3 +1424,119 @@
   height: 34px;
   border-radius: 9px;
 }
+
+/* ---------- signed-in header (responsive) ----------
+   style.css keeps legacy mobile rules that hide `.profile` and show the
+   hamburger at <=760px. The identity chip and the three-dot menu are the
+   replacement for that button, so they must stay visible at every width
+   and must never stack or overflow the 67-78px header row. */
+
+.topbar .profile-chip {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+}
+
+.topbar .profile-chip > img {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  max-width: 32px;
+  max-height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.topbar .profile-chip-fallback {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e3f4ee;
+  color: #1e8b79;
+  font-size: 10px;
+  font-weight: 800;
+  border: 1px solid #dcebe5;
+}
+
+.topbar .profile-chip-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.1;
+  min-width: 0;
+  max-width: 130px;
+  overflow: hidden;
+}
+
+.topbar .session-menu {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.topbar .profile-dots {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.topbar .top-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+/* These two are the elements the old media queries hid — keep them. */
+@media (max-width: 760px) {
+  .topbar .profile-chip,
+  .topbar .session-menu {
+    display: inline-flex;
+  }
+
+  .topbar .role-badge,
+  .topbar .bell,
+  .topbar .divider {
+    display: none;
+  }
+
+  .topbar .profile-chip-text {
+    display: none;
+  }
+
+  .topbar .menu {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  .topbar .profile-chip-text {
+    display: none;
+  }
+}
+
+@media (min-width: 901px) {
+  .topbar .profile-chip-text {
+    display: flex;
+  }
+}
