@@ -12,25 +12,6 @@
 .type-list svg{color:#7e9a92;pointer-events:none;flex-shrink:0}
 @media(max-width:440px){.type-list{width:100%}.type-list select{flex:1}}
 
-/* ---------- Wakanda Medical Response System command bar ---------- */
-.wakanda-bar{margin-top:18px;border:1px solid #dcebe6;background:linear-gradient(120deg,#0f3b3a,#154c4a);border-radius:14px;padding:16px 18px;color:#eaf7f3;box-shadow:0 10px 28px #0d3f3a1f}
-.wakanda-heading{display:flex;align-items:center;gap:11px;margin-bottom:14px}
-.wakanda-live{width:32px;height:32px;border-radius:9px;background:#ffffff1f;display:grid;place-items:center;color:#8ef0d6;position:relative}
-.wakanda-live:after{content:'';position:absolute;inset:0;border-radius:9px;border:1px solid #8ef0d655;animation:wakanda-pulse 2.4s infinite}
-@keyframes wakanda-pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.18);opacity:0}}
-.wakanda-kicker{font-size:8px;letter-spacing:1.6px;font-weight:800;color:#8bd7c4}
-.wakanda-heading h2{font-size:14px;letter-spacing:-.2px;margin-top:3px}
-.wakanda-badge{margin-left:auto;font-size:8px;letter-spacing:1.1px;font-weight:800;color:#a8ece0;border:1px solid #ffffff2e;border-radius:20px;padding:6px 10px;white-space:nowrap}
-.wakanda-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.wakanda-metric{background:#ffffff12;border:1px solid #ffffff1f;border-radius:10px;padding:11px;display:flex;gap:9px;position:relative;color:#e7fbf5}
-.wakanda-metric-icon{width:29px;height:29px;border-radius:8px;background:#ffffff1a;display:grid;place-items:center;color:#9fe9d7;flex:0 0 auto}
-.wakanda-metric small{display:block;font-size:8px;letter-spacing:.6px;text-transform:uppercase;color:#a9d8ce;line-height:1.4;min-height:22px}
-.wakanda-metric b{font:800 20px 'Plus Jakarta Sans';display:block;margin-top:2px}
-.wakanda-metric p{font-size:9px;color:#9ecdc2;margin-top:3px;line-height:1.4}
-.wakanda-metric.alert{background:#f2563d1f;border-color:#ff8f7a6b}
-.wakanda-metric.alert .wakanda-metric-icon{background:#ff725650;color:#ffd9d1}
-.wakanda-metric.alert b{color:#ffb4a4}
-.wakanda-alert-tag{position:absolute;top:9px;right:9px;background:#ff6a4d;color:#fff;border-radius:20px;font-size:7px;font-weight:800;letter-spacing:.6px;padding:3px 6px}
 
 /* ---------- Patient disruption alert ---------- */
 .patient-disruption-alert{display:flex;gap:12px;align-items:flex-start;margin-top:18px;border:1px solid #f7b3a5;background:linear-gradient(120deg,#fff2ef,#ffe9e3);border-radius:12px;padding:16px 18px;color:#8c3626;box-shadow:0 8px 22px #f0a08e33}
@@ -60,9 +41,7 @@
 .reschedule-doctors small{display:block;font-size:9.5px;color:#8ba098;margin-top:3px}
 .reschedule-note{display:block;font-size:9.5px;color:#93a8a1;margin-top:9px;text-align:center}
 .confirm:disabled{background:#c5d8d1;cursor:not-allowed}
-
-@media(max-width:900px){.wakanda-metrics{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.wakanda-bar{padding:13px}.wakanda-badge{display:none}.wakanda-metrics{grid-template-columns:1fr}.patient-disruption-alert{padding:13px}.reschedule-doctors{max-height:none}}
+@media(max-width:560px){.patient-disruption-alert{padding:13px}.reschedule-doctors{max-height:none}}
 .disruption-body{flex:1;min-width:0}
 .disruption-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ffffffb8;border:1px solid #f8cdc3;border-radius:9px;padding:9px 11px;margin-top:9px;flex-wrap:wrap}
 .disruption-row span{display:block;font-size:11.5px;font-weight:700;color:#953c2b}

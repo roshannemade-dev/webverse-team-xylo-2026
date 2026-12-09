@@ -1,0 +1,84 @@
+/* Volunteer medicine-pickup tasks */
+.cc-supply-dot {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #edf4fd;
+  color: #6e9bd0;
+}
+
+.cc-feed-card.is-done {
+  opacity: 0.72;
+}
+
+.cc-supply-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.cc-supply-track li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #9aada6;
+  background: #f5faf8;
+  border: 1px solid #e9f1ee;
+  border-radius: 20px;
+  padding: 5px 9px;
+}
+
+.cc-supply-track li > span {
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e4eede;
+  color: #8ba59b;
+  font-size: 8px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cc-supply-track li.done {
+  color: #218d7a;
+  background: #eaf7f1;
+  border-color: #cfe9df;
+}
+
+.cc-supply-track li.done > span {
+  background: #47b48d;
+  color: #fff;
+}
+
+.cc-supply-track li.current {
+  color: #1d6f8b;
+  background: #eaf4fa;
+  border-color: #c6dfEE;
+}
+
+.cc-supply-track li.current > span {
+  background: #5b9cc4;
+  color: #fff;
+}
+
+#supply-tasks {
+  grid-column: 1 / -1;
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .cc-supply-track li {
+    font-size: 9px;
+    padding: 4px 7px;
+  }
+}

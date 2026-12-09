@@ -32,10 +32,6 @@ export type ProviderSubmission = {
   message: string;
   lat?: number;
   lng?: number;
-  /** Optional prescription / receipt photo as a data URL. */
-  attachmentName?: string;
-  attachmentType?: string;
-  attachmentData?: string;
 };
 
 export const PROVIDER_REQUEST_TYPES = [

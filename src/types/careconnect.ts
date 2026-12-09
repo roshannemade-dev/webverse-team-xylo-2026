@@ -34,8 +34,12 @@ export const APPOINTMENT_STATUS = {
 } as const;
 
 export const PROVIDER_REQUEST_TYPES = [
-  'Prescription medicine pickup',
   'Health emergency',
+] as const;
+
+/** Medicine pickup is handled by volunteers, not providers. */
+export const VOLUNTEER_REQUEST_TYPES = [
+  'Prescription medicine pickup',
 ] as const;
 
 export const BLOOD_REQUEST_TYPES = ['Blood donation request'] as const;
@@ -63,13 +67,6 @@ export type RequestItem = {
   /** Optional GPS coordinates captured with the assistance request. */
   lat?: number;
   lng?: number;
-  /** Optional prescription / receipt photo, stored as a data URL. */
-  attachmentName?: string;
-  attachmentType?: string;
-  attachmentData?: string;
-  /** Volunteer who accepted a pickup / emergency call-out. */
-  acceptedBy?: string;
-  acceptedAt?: string;
 };
 
 export type AppointmentItem = {
@@ -114,14 +111,22 @@ function matchesKnownType(type: string, knownType: string): boolean {
 
 /** Blood donation is always a Volunteer request, even if older data has a bad destination. */
 export function isBloodDonationRequest(request: RequestItem): boolean {
+  // A volunteer supply task (medicine pickup) is never a blood request.
+  if (isVolunteerSupplyRequest(request)) return false;
+  if (PROVIDER_REQUEST_TYPES.some((type) => matchesKnownType(request.type, type))) return false;
   const text = `${request.type} ${request.details}`;
   if (/blood|donor|donation/i.test(text)) return true;
-  if (PROVIDER_REQUEST_TYPES.some((type) => matchesKnownType(request.type, type))) return false;
   return request.destination === 'Volunteer';
 }
 
+/** Medicine pickup — routed to volunteers, handled with the volunteer stepper. */
+export function isVolunteerSupplyRequest(request: RequestItem): boolean {
+  return VOLUNTEER_REQUEST_TYPES.some((type) => matchesKnownType(request.type, type));
+}
+
 export function isProviderRequest(request: RequestItem): boolean {
-  if (isBloodDonationRequest(request)) return false;
+  // Volunteer work (blood + medicine pickup) never lands in the provider desk.
+  if (isVolunteerRequest(request) || isVolunteerSupplyRequest(request)) return false;
   return (
     request.destination === 'Provider' ||
     PROVIDER_REQUEST_TYPES.some((type) => matchesKnownType(request.type, type))
@@ -129,7 +134,7 @@ export function isProviderRequest(request: RequestItem): boolean {
 }
 
 export function isVolunteerRequest(request: RequestItem): boolean {
-  return isBloodDonationRequest(request);
+  return isBloodDonationRequest(request) || isVolunteerSupplyRequest(request);
 }
 
 /** Health-emergency calls: routed to Providers, but volunteers can respond too. */
@@ -138,19 +143,9 @@ export function isHealthEmergencyRequest(request: RequestItem): boolean {
   return /health emergency|emergency|urgent/i.test(`${request.type} ${request.details}`);
 }
 
-/** Medicine pickups are handled by community volunteers who collect and deliver. */
-export function isMedicinePickupRequest(request: RequestItem): boolean {
-  if (isBloodDonationRequest(request)) return false;
-  return /medicine|prescription|pharmacy|pickup|pill/i.test(`${request.type} ${request.details}`);
-}
-
-/** Requests a volunteer can act on: blood, medicine pickup, or a health emergency. */
+/** Requests a volunteer can act on: blood donation or a health emergency call-out. */
 export function isVolunteerActionableRequest(request: RequestItem): boolean {
-  return (
-    isVolunteerRequest(request) ||
-    isMedicinePickupRequest(request) ||
-    isHealthEmergencyRequest(request)
-  );
+  return isVolunteerRequest(request) || isHealthEmergencyRequest(request);
 }
 
 export const VOLUNTEER_RESPONSE_STATUSES = ['Responding', 'Responded', 'Completed'] as const;
