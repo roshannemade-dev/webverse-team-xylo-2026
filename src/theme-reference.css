@@ -104,3 +104,16 @@ body{background:#080f1c;color:#f0f2fb} main{max-width:1150px}.topbar{background:
 .cc-pickup-panel .cc-ambulance-row.accepted{background:#19332f!important;border-color:#315c4e!important}
 .cc-pickup-panel .cc-ambulance-row-main b{color:#edf0f7}.cc-pickup-panel .cc-ambulance-row-main small{color:#a8b1c2}
 .cc-pickup-panel .cc-ambulance-accepted{background:#19392f;color:#83d0a8}
+
+/* Patient activity lists: remove light parent containers in latest main */
+.patient-appointment-list,.patient-request-status-list{background:#111c2d;border-color:#293750;color:#e8ebf3}
+.patient-appointment-row,.patient-request-row{background:transparent;border-color:#293750;color:#e8ebf3}
+.patient-appointment-main .assist-icon.blue,.patient-request-row .assist-icon.blue{background:#263149;color:#9fc4f4}
+.appointment-decision-box.pending{background:#172439!important;border-color:#46506a!important;color:#e0d5ad!important}
+.appointment-decision-box.pending>b{color:#f0d17a!important}
+.appointment-decision-box.pending p{color:#c2bb9f!important}
+.appointment-decision-box.confirmed{background:#172c28!important;border-color:#315c4e!important;color:#c9e8d7!important}
+.appointment-decision-box.confirmed>b{color:#8bd4ac!important}
+.appointment-decision-box.rejected{background:#302126!important;border-color:#69413e!important;color:#f0c4ba!important}
+.appointment-decision-box.rejected>b{color:#ffaaa0!important}
+.appointment-decision-grid{color:#d5dce8}.appointment-decision-grid small{color:#9ca8bb}
