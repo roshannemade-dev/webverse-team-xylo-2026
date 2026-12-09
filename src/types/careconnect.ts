@@ -85,6 +85,8 @@ export type AppointmentItem = {
   handledAt?: string;
   providerNote?: string;
   patientName?: string;
+  /** Provider-side reschedule note ("Rescheduled from Dr. X · Dec 9, 10:30 AM"). */
+  rescheduleNote?: string;
 };
 
 export type ProviderCapacity = {

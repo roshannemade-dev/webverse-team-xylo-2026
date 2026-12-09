@@ -121,6 +121,7 @@ function normalizeAppointment(value: unknown): AppointmentItem | null {
     handledAt: optionalString(item.handledAt),
     providerNote: optionalString(item.providerNote),
     patientName: optionalString(item.patientName),
+    rescheduleNote: optionalString(item.rescheduleNote),
   };
 }
 
@@ -331,6 +332,48 @@ export function toggleDoctorAvailability(doctorName: string): { available: boole
 }
 
 /**
+ * Provider-side reschedule: works on ANY appointment status (Pending, Confirmed,
+ * Rejected, Disrupted) at any time. Moves it to the chosen doctor/date/time,
+ * marks it Confirmed with a reference ID, and keeps a human-readable note of the
+ * original slot so the patient can see what changed.
+ */
+export function providerRescheduleAppointment(
+  appointmentId: string,
+  next: { doctor: string; specialty: string; hospital: string; address: string; date: string; time: string },
+): boolean {
+  const target = snapshot.appointments.find((appointment) => appointment.id === appointmentId);
+  if (!target) return false;
+  const movedFrom = `Rescheduled from ${target.doctor} · ${target.date} · ${target.time}`;
+  const appointments = snapshot.appointments.map((appointment) => {
+    if (appointment.id !== appointmentId) return appointment;
+    const referenceId =
+      appointment.referenceId && /^HC-\d+$/.test(appointment.referenceId)
+        ? appointment.referenceId
+        : nextReferenceId(snapshot.appointments);
+    return (
+      normalizeAppointment({
+        ...appointment,
+        doctor: next.doctor,
+        specialty: next.specialty,
+        hospital: next.hospital,
+        address: next.address,
+        date: next.date,
+        time: next.time,
+        status: APPOINTMENT_STATUS.CONFIRMED,
+        referenceId,
+        rejectionReason: undefined,
+        providerNote: undefined,
+        rescheduleNote: movedFrom,
+        handledAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }) || appointment
+    );
+  });
+  commit({ appointments }, ['appointments']);
+  return true;
+}
+
+/**
  * Move a disrupted appointment to a new doctor/date/time. The old disrupted
  * slot is replaced in place (no duplicate active bookings) and the new booking
  * is Confirmed, which drops the disrupted counter back to baseline.
@@ -355,7 +398,10 @@ export function rescheduleAppointment(
         status: APPOINTMENT_STATUS.CONFIRMED,
         referenceId: nextReferenceId(snapshot.appointments, appointment.referenceId),
         rejectionReason: undefined,
+        providerNote: undefined,
+        rescheduleNote: `Rescheduled from ${target.doctor} · ${target.date} · ${target.time}`,
         handledAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       }) || appointment
     );
   });

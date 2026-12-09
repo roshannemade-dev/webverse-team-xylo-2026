@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType } from 'react';
+import { useMemo, useState, type ComponentType } from 'react';
 import {
   ArrowRight,
   CalendarDays,
@@ -28,6 +28,7 @@ import {
 } from '../../state/careconnectStore';
 import ProviderAppointmentRequests, { type ProviderAppointmentQueueProps } from './ProviderAppointmentRequests';
 import ProviderDoctorAvailability from './ProviderDoctorAvailability';
+import ProviderRescheduleModal from './ProviderRescheduleModal';
 import ProviderRequestDesk from './ProviderRequestDesk';
 import './provider.css';
 
@@ -48,6 +49,7 @@ export default function ProviderDashboard({
   AppointmentQueue,
 }: ProviderDashboardProps) {
   const { appointments, doctorAvailability } = useCareConnectState();
+  const [rescheduleTarget, setRescheduleTarget] = useState<AppointmentItem | null>(null);
   const AppointmentQueueComponent = AppointmentQueue ?? ProviderAppointmentRequests;
 
   const pendingAppointments = useMemo(
@@ -170,6 +172,7 @@ export default function ProviderDashboard({
             onReopen={reopenAppointment}
             onSwitchRole={onSwitchRole}
             onLoadSample={loadSample}
+            onReschedule={setRescheduleTarget}
           />
         </section>
 
@@ -208,6 +211,18 @@ export default function ProviderDashboard({
           </section>
         </aside>
       </div>
+
+      {rescheduleTarget && (
+        <ProviderRescheduleModal
+          appointment={rescheduleTarget}
+          doctorAvailability={doctorAvailability}
+          onClose={() => setRescheduleTarget(null)}
+          onDone={(message) => {
+            setRescheduleTarget(null);
+            onNotify?.(message);
+          }}
+        />
+      )}
 
       <ProviderDoctorAvailability onNotify={onNotify} />
 
